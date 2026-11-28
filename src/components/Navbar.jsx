@@ -27,23 +27,33 @@ import useChat from "@/hooks/useChat";
 import { signOut } from "next-auth/react";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const UserNav = ({ menuItems, opened }) => {
+const UserNav = ({ menuItems, opened, setOpened }) => {
   return (
-    <ul className={`navbar-ul z-50 ${!opened ? "max-[1023.9px]:hidden" : "visible"}`}>
-      {menuItems.map((item, index) => (
-        <Link
-          key={index}
-          href={item.href}
-          className="text-[var(--text-secondary)] text-[0.9rem] hover:text-[#E8001D] flex gap-3 items-center px-2 py-2 rounded transition-colors duration-150"
-        >
-          <FontAwesomeIcon
-            icon={item.icon}
-            className="text-lg hover:text-[#E8001D] max-[1023.9px]:visible min-[1024px]:hidden"
-          />
-          {item.label}
-        </Link>
-      ))}
-    </ul>
+    <>
+      {opened && (
+        <div
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] min-[1024px]:hidden"
+          onClick={() => setOpened(false)}
+          aria-hidden="true"
+        />
+      )}
+      <ul className={`navbar-ul z-50 ${!opened ? "max-[1023.9px]:hidden" : "visible"}`}>
+        {menuItems.map((item, index) => (
+          <Link
+            key={index}
+            href={item.href}
+            onClick={() => setOpened(false)}
+            className="text-[var(--text-secondary)] text-[0.9rem] hover:text-[#E8001D] flex gap-3 items-center px-3 py-2.5 rounded-md hover:bg-[var(--bg-elevated)] transition-colors duration-150"
+          >
+            <FontAwesomeIcon
+              icon={item.icon}
+              className="text-lg hover:text-[#E8001D] max-[1023.9px]:visible min-[1024px]:hidden"
+            />
+            {item.label}
+          </Link>
+        ))}
+      </ul>
+    </>
   );
 };
 
@@ -93,7 +103,7 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`navbar w-screen flex gap-2 flex-wrap justify-between items-center transition-all duration-300 ${
+        className={`navbar relative w-screen flex gap-2 flex-wrap justify-between items-center transition-all duration-300 ${
           scrolled ? "shadow-lg shadow-black/20" : ""
         }`}
         style={{ backgroundColor: "var(--bg-primary)", borderBottom: "2px solid #E8001D" }}
@@ -137,7 +147,7 @@ export default function Navbar() {
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <UserNav menuItems={menuItems} opened={opened} />
+            <UserNav menuItems={menuItems} opened={opened} setOpened={setOpened} />
 
             {/* User icon buttons */}
             <div className="flex items-center gap-2">
@@ -186,9 +196,9 @@ export default function Navbar() {
 
             {/* Hamburger (mobile) */}
             <button
-              className="text-[var(--text-secondary)] text-xl border border-[var(--border-color)] p-1.5 rounded cursor-pointer max-[1023.9px]:flex min-[1024px]:hidden hover:border-[#E8001D] hover:text-[#E8001D] transition-colors"
+              className="relative z-[60] text-[var(--text-secondary)] text-xl border border-[var(--border-color)] p-1.5 rounded cursor-pointer max-[1023.9px]:flex min-[1024px]:hidden hover:border-[#E8001D] hover:text-[#E8001D] transition-colors"
               onClick={() => setOpened(!opened)}
-              aria-label="Toggle menu"
+              aria-label={opened ? "Close menu" : "Open menu"}
             >
               <FontAwesomeIcon icon={opened ? faXmark : faBars} />
             </button>

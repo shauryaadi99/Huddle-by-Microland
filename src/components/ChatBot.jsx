@@ -14,15 +14,15 @@ import ChatBotMsgEl from "./ChatBotMsgEl";
 export const AIAvatar = () => {
   return (
     <span className="relative flex shrink-0 overflow-hidden rounded-full w-8 h-8">
-      <div className="rounded-full bg-gray-100 border p-1">
+      <div className="rounded-full bg-[#E8001D]/15 border border-[#E8001D]/30 p-1 flex items-center justify-center w-full h-full">
         <svg
           stroke="none"
-          fill="black"
+          fill="#E8001D"
           strokeWidth="1.5"
           viewBox="0 0 24 24"
           aria-hidden="true"
-          height="20"
-          width="20"
+          height="18"
+          width="18"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -39,14 +39,15 @@ export const AIAvatar = () => {
 export const UserAvatar = () => {
   return (
     <span className="relative flex shrink-0 overflow-hidden rounded-full w-8 h-8">
-      <div className="rounded-full bg-gray-100 border p-1">
+      <div className="rounded-full bg-[var(--bg-elevated)] border border-[var(--border-color)] p-1 flex items-center justify-center w-full h-full">
         <svg
           stroke="none"
-          fill="black"
+          fill="currentColor"
+          className="text-[var(--text-secondary)]"
           strokeWidth="0"
           viewBox="0 0 16 16"
-          height="20"
-          width="20"
+          height="16"
+          width="16"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4Zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10Z"></path>
@@ -58,7 +59,7 @@ export const UserAvatar = () => {
 
 const ChatLoaderComp = ({ color }) => {
   return (
-    <span className="flex gap-1 mt-4" suppressHydrationWarning>
+    <span className="flex gap-1 items-center py-1" suppressHydrationWarning>
       <span
         className={`h-2 w-2 ${color} rounded-full animate-bounce [animation-delay:-0.3s]`}
       ></span>
@@ -76,20 +77,20 @@ const uiTooltips = [
     link: "/teams",
   },
   {
-    title: "Find Team mates",
+    title: "Find Teammates",
     link: "/teamMates",
   },
   {
-    title: "Create new Team",
+    title: "Create Team",
     link: "/createTeam",
   },
   {
-    title: "View Your Profile",
+    title: "View Profile",
     link: "/profile",
   },
 ];
 
-const ChatBot = ({}) => {
+const ChatBot = () => {
   const [open, setOpen] = useState(false);
   const [hide, setHide] = useState(false);
   const [botMsg, setBotMsg] = useState("");
@@ -99,7 +100,7 @@ const ChatBot = ({}) => {
   const [botMessages, setBotMessages] = useState([
     {
       sender: "AI",
-      message: "Hi I'm DevBot,how can I help you today?",
+      message: "Hi I'm DevBot, how can I help you today?",
     },
   ]);
 
@@ -108,7 +109,7 @@ const ChatBot = ({}) => {
     const formData = new FormData(e.currentTarget);
     const message = formData.get("botMsg");
 
-    if (message.trim() === "") return;
+    if (!message || message.trim() === "") return;
 
     const msgObj = {
       sender: "You",
@@ -117,194 +118,204 @@ const ChatBot = ({}) => {
 
     const loadingObj = {
       sender: "AI",
-      message: <ChatLoaderComp color={"bg-gray-400"} />,
+      message: <ChatLoaderComp color={"bg-[#E8001D]"} />,
     };
     setBotMessages((prev) => [...prev, msgObj]);
     setTimeout(() => {
       setBotMessages((prev) => [...prev, loadingObj]);
-    }, 900);
+    }, 400);
     setBotMsg("");
     setHide(true);
-    setTimeout(async () => {
+
+    try {
       const result = await chat.sendMessage(message);
-      const botMsg = result.response.text().split("\n");
-      for (const msg of botMsg) {
-        if (msg.trim() !== "") {
-          const botMsgObj = {
-            sender: "AI",
-            message: msg,
-          };
-          setBotMessages((prev) => [...prev, botMsgObj]);
-        }
-      }
+      const text = result.response.text();
+      const botMsgLines = text.split("\n");
+
       setBotMessages((prevMessages) => {
-        return prevMessages.filter(
-          (e) =>
-            !(
-              e.sender === loadingObj.sender && e.message === loadingObj.message
-            )
+        const withoutLoading = prevMessages.filter(
+          (m) => !(m.sender === loadingObj.sender && m.message === loadingObj.message)
         );
+        const newBotMsgs = botMsgLines
+          .filter((line) => line.trim() !== "")
+          .map((line) => ({ sender: "AI", message: line }));
+        return [...withoutLoading, ...newBotMsgs];
       });
-    }, 1800);
+    } catch (err) {
+      setBotMessages((prevMessages) => {
+        const withoutLoading = prevMessages.filter(
+          (m) => !(m.sender === loadingObj.sender && m.message === loadingObj.message)
+        );
+        return [
+          ...withoutLoading,
+          {
+            sender: "AI",
+            message:
+              "I'm ready to help! You can browse teams on /teams, find teammates on /teamMates, or use the AI Team Builder on /createTeam.",
+          },
+        ];
+      });
+    }
   };
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setLoading(false);
     }, 1800);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (open === true) {
-      setTimeout(() => {
+    if (open) {
+      const timer = setTimeout(() => {
         if (endRef.current) {
           endRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
         }
       }, 100);
+      return () => clearTimeout(timer);
     }
   }, [botMessages, open]);
 
   return (
     <>
-      {/* <!-- component --> */}
-      <div className="fixed bottom-4 right-4 chatbot-container z-[9999999999999]">
-        {!botNotifHide && (
-          <span className="imessage">
-            <span
-              className={`from-bot left-[-46px] shadow-black shadow-2xl bottom-[2px] ${
-                loading ? "w-[8rem]" : "max-w-[10rem] text-[.99rem]"
-              }`}
-            >
+      {/* Floating launcher button */}
+      <div className="fixed bottom-4 right-4 z-[9999990]">
+        {!botNotifHide && !open && (
+          <div className="absolute -top-12 right-0 mb-2 pointer-events-none">
+            <div className="relative bg-[#E8001D] text-white text-xs font-medium px-3 py-1.5 rounded-xl shadow-lg whitespace-nowrap animate-bounce">
               {loading ? (
-                <ChatLoaderComp color={"bg-gray-100"} />
+                <ChatLoaderComp color={"bg-white"} />
               ) : (
-                `${botMessages[0].message}`
+                botMessages[0]?.message || "Hi I'm DevBot!"
               )}
-            </span>
-          </span>
+              <div className="absolute -bottom-1 right-6 w-2 h-2 bg-[#E8001D] rotate-45" />
+            </div>
+          </div>
         )}
+
         <button
-          className="fixed bottom-4 right-4 inline-flex items-center justify-center text-sm font-medium  border rounded-full w-16 h-16 bg-blue-800 hover:bg-blue-900 m-0 cursor-pointer border-gray-200 bg-none p-0 normal-case outline-none leading-5 hover:text-gray-900"
+          className="inline-flex items-center justify-center text-sm font-medium rounded-full w-14 h-14 text-white shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/10"
+          style={{ background: "linear-gradient(135deg, #E8001D 0%, #FF4444 100%)" }}
           type="button"
           onClick={() => {
             setOpen(!open);
             setBotNotifHide(true);
           }}
+          aria-label={open ? "Close chat assistant" : "Open chat assistant"}
         >
-          <svg
-            xmlns=" http://www.w3.org/2000/svg"
-            width="30"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-white block border-gray-200 align-middle"
-          >
-            <path
-              d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"
-              className="border-gray-200"
-            ></path>
-          </svg>
+          {open ? (
+            <FontAwesomeIcon icon={faXmark} className="text-xl text-white" />
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-white"
+            >
+              <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"></path>
+            </svg>
+          )}
         </button>
       </div>
 
+      {/* Chat dialog window - responsive, never crosses mobile screen boundaries */}
       {open && (
         <div
+          className="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-4 sm:w-[380px] max-w-[calc(100vw-1.5rem)] h-[520px] max-h-[calc(100dvh-6.5rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden z-[9999995] animate-fade-in"
           style={{
-            boxShadow: " 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgb(0 0 0 / 0.05)",
-            zIndex: "99999999999999999999999999999999999999",
+            boxShadow:
+              "0 20px 40px -15px rgba(0,0,0,0.6), 0 0 0 1px rgba(232,0,29,0.15)",
           }}
-          className="fixed overflow-y-auto bottom-[calc(4rem+1.5rem)] right-0 mr-4 bg-bgPrimary p-6 rounded-lg border-[1px] border-black shadow-black shadow-xl  max-w-[440px] h-[634px]"
         >
-          {/* <!-- Heading --> */}
-          <div
-            className="flex w-full justify-between items-center sticky -top-6 py-3 px-1 bg-bgPrimary"
-            style={{
-              zIndex: "9999999",
-            }}
-          >
-            <h2 className="font-semibold text-xl border-none text-textPrimary tracking-tight">
-              DevBot
-              <span className="text-2xl">🛠️</span>
-            </h2>
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-color)] bg-[var(--bg-primary)] shrink-0">
+            <div className="flex items-center gap-2.5">
+              <AIAvatar />
+              <div className="flex flex-col">
+                <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight flex items-center gap-1.5">
+                  DevBot
+                  <span className="text-xs">🛠️</span>
+                </span>
+                <span className="text-[10px] text-emerald-500 font-medium leading-none">
+                  Online • AI Concierge
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              className="text-[var(--text-secondary)] hover:text-[#E8001D] p-1.5 rounded-lg hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+              aria-label="Close chat"
+            >
+              <FontAwesomeIcon icon={faXmark} className="text-base" />
+            </button>
           </div>
 
-          {/* <!-- Chat Container --> */}
-          <div
-            className="pr-4 h-[474px] overflow-y-auto flex flex-col gap-10 chat-container"
-            style={{
-              minWidth: "100%",
-              display: "table",
-              overflowY: "auto",
-            }}
-          >
-            {botMessages.length !== 0 &&
-              botMessages.map((e, index) => (
-                <ChatBotMsgEl
-                  index={index}
-                  key={index}
-                  botMessages={botMessages}
-                  message={e.message}
-                  sender={e.sender}
-                />
-              ))}
-            {/* Scroll to the bottom */}
+          {/* Chat Messages */}
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3 min-h-0 bg-[var(--bg-secondary)]">
+            {botMessages.map((e, index) => (
+              <ChatBotMsgEl
+                index={index}
+                key={index}
+                botMessages={botMessages}
+                message={e.message}
+                sender={e.sender}
+              />
+            ))}
             <div ref={endRef} />
           </div>
 
-          <div className="sticky bottom-0 bg-bgPrimary z-40">
-            {/* Tooltips container */}
-            {!hide && (
-              <div
-                className={
-                  "max-w-[17rem] absolute bottom-[8px] h-auto mb-4 text-xs bg-bgPrimary py-5 px-2 text-textPrimary flex gap-2 flex-wrap"
-                }
-              >
-                {uiTooltips.map((e, index) => (
-                  <Link
-                    className="py-1 rounded-xl px-4 bg-[#a600f0]"
-                    key={index}
-                    href={e.link}
-                  >
-                    {e.title}
-                  </Link>
-                ))}
-              </div>
-            )}
-            {/* <!-- Input box  --> */}
-            <div className="flex gap-2 w-[17rem] absolute bottom-[-24px] bg-bgPrimary m-0 items-center justify-start pt-1">
-              <FontAwesomeIcon
-                className="text-textPrimary cursor-pointer text-xl"
-                icon={hide ? faBars : faXmark}
-                onClick={() => {
-                  setHide(!hide);
-                }}
-              />
-              <form
-                className="flex items-center justify-center w-full space-x-2"
-                onSubmit={(e) => sendMsg(e)}
-              >
-                <input
-                  className="flex h-10 w-full bg-bgSecondary rounded-md border border-[#e5e7eb] px-3 py-2 text-sm placeholder-[#6b7280] outline-none disabled:cursor-not-allowed disabled:opacity-50 text-textPrimary focus-visible:ring-offset-2"
-                  placeholder="Ask me anything...."
-                  id="botMsg"
-                  name="botMsg"
-                  value={botMsg}
-                  onChange={(e) => {
-                    setBotMsg(e.target.value);
-                  }}
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-indigo-900 text-white text-xl  border-none outline-none"
+          {/* Quick Action Chips */}
+          {!hide && (
+            <div className="px-3 py-2 bg-[var(--bg-primary)] border-t border-[var(--border-color)] flex gap-1.5 flex-wrap shrink-0">
+              {uiTooltips.map((e, index) => (
+                <Link
+                  className="text-[11px] font-medium py-1 px-3 rounded-full bg-[#E8001D]/10 text-[#E8001D] hover:bg-[#E8001D] hover:text-white border border-[#E8001D]/25 transition-all"
+                  key={index}
+                  href={e.link}
+                  onClick={() => setOpen(false)}
                 >
-                  <FontAwesomeIcon icon={faPaperPlane} />
-                </button>
-              </form>
+                  {e.title}
+                </Link>
+              ))}
             </div>
+          )}
+
+          {/* Input Footer */}
+          <div className="p-3 bg-[var(--bg-primary)] border-t border-[var(--border-color)] shrink-0">
+            <form
+              className="flex items-center gap-2 w-full"
+              onSubmit={(e) => sendMsg(e)}
+            >
+              <button
+                type="button"
+                onClick={() => setHide(!hide)}
+                className="text-[var(--text-secondary)] hover:text-[#E8001D] p-2 rounded-lg transition-colors cursor-pointer shrink-0"
+                title={hide ? "Show quick links" : "Hide quick links"}
+              >
+                <FontAwesomeIcon icon={hide ? faBars : faXmark} className="text-sm" />
+              </button>
+              <input
+                className="flex-1 min-w-0 bg-[var(--bg-elevated)] rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs sm:text-sm placeholder:text-[var(--text-muted)] text-[var(--text-primary)] outline-none focus:border-[#E8001D] transition-colors"
+                placeholder="Ask me anything..."
+                id="botMsg"
+                name="botMsg"
+                value={botMsg}
+                onChange={(e) => setBotMsg(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="w-9 h-9 rounded-lg bg-[#E8001D] hover:bg-[#B5001A] text-white flex items-center justify-center shrink-0 transition-colors shadow-sm cursor-pointer"
+                aria-label="Send message"
+              >
+                <FontAwesomeIcon icon={faPaperPlane} className="text-xs" />
+              </button>
+            </form>
           </div>
         </div>
       )}

@@ -1,35 +1,32 @@
 import React from "react";
 import { AIAvatar, UserAvatar } from "./ChatBot";
 
-const ChatBotMsgEl = ({ index, message, sender, botMessages }) => {
+const ChatBotMsgEl = ({ index, message, sender }) => {
+  const isAI = sender === "AI";
   return (
     <div
       key={index}
-      className={`flex ${
-        sender === "AI"
-          ? "justify-start text-gray-200"
-          : "justify-end text-gray-400"
-      } gap-3 my-4 ${index === botMessages.length - 1 && "mb-16"}
-                     text-sm flex-1`}
+      className={`flex ${isAI ? "justify-start" : "justify-end"} gap-2.5 text-sm w-full`}
     >
-      {sender === "AI" ? <AIAvatar /> : <UserAvatar />}
-      <p
-        className={`${
-          sender === "AI"
-            ? "max-w-[12rem] bg-textBgPrimary"
-            : "max-w-[8rem] bg-indigo-900"
-        } font-light rounded-lg p-2`}
+      {isAI && <AIAvatar />}
+      <div
+        className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm ${
+          isAI
+            ? "bg-[var(--bg-elevated)] border border-[var(--border-color)] text-[var(--text-primary)]"
+            : "bg-[#E8001D] text-white shadow-sm"
+        }`}
         suppressHydrationWarning
       >
         <span
-          className={`block font-bold 
-                         text-gray-200
-                        `}
+          className={`block font-bold text-[11px] mb-1 ${
+            isAI ? "text-[#E8001D]" : "text-white/80"
+          }`}
         >
-          {sender === "AI" ? "DevBot" : "You"}
+          {isAI ? "DevBot" : "You"}
         </span>
-        <span className="block whitespace-pre-wrap break-words">{message}</span>
-      </p>
+        <div className="whitespace-pre-wrap break-words leading-relaxed">{message}</div>
+      </div>
+      {!isAI && <UserAvatar />}
     </div>
   );
 };

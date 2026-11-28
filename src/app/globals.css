@@ -302,11 +302,11 @@ a {
     border: 1px solid var(--border-color);
     position: absolute;
     right: 1rem;
-    top: 5rem;
+    top: calc(100% + 12px);
     width: 15rem;
-    padding: 1.5rem 1.25rem;
-    border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,0,29,0.1);
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px -8px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,0,29,0.15);
   }
 }
 

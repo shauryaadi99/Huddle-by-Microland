@@ -6,6 +6,20 @@ import LoadingComponent from "../loading";
 import Team from "@/components/Team";
 import Footer from "@/components/Footer";
 import { useCreds } from "@/hooks/useCreds";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSearch, faRotate, faPeopleGroup } from "@fortawesome/free-solid-svg-icons";
+
+const inputStyle = {
+  backgroundColor: "#1A1A1A",
+  border: "1px solid #2A2A2A",
+  borderRadius: "6px",
+  color: "#FFFFFF",
+  padding: "0.55rem 0.9rem",
+  fontSize: "0.875rem",
+  outline: "none",
+  fontFamily: "'Inter', sans-serif",
+  transition: "border-color 0.15s ease",
+};
 
 export default function Teams() {
   const { user, isLoading } = useCreds();
@@ -36,13 +50,13 @@ export default function Teams() {
 
   useEffect(() => {
     if (!isLoading && user) {
-      if(allTeamsData.length===0||teamsData.length===0){
+      if (allTeamsData.length === 0 || teamsData.length === 0) {
         fetchTeams();
       }
     }
 
-    if(!user && loading){
-         setLoading(false)
+    if (!user && loading) {
+      setLoading(false);
     }
   }, [isLoading, user]);
 
@@ -69,94 +83,131 @@ export default function Teams() {
       return;
     }
 
-    // Filter teamMates based on the input value (case-insensitive)
     const filteredTeam = data.filter(
       (e) =>
-        e.skills &&
-        e.skills.some(
-          (m) =>
-            m.toString().trim().toUpperCase() === value.toUpperCase().trim()
-        )
+        (e.skills &&
+          e.skills.some(
+            (m) => m.toString().trim().toUpperCase().includes(value.toUpperCase().trim())
+          )) ||
+        (e.name && e.name.toLowerCase().includes(value.toLowerCase().trim())) ||
+        (e.hackathonName && e.hackathonName.toLowerCase().includes(value.toLowerCase().trim()))
     );
 
-    // Set the filtered result as the new teamMates state
     setTeamsData(filteredTeam);
   };
+
   return (
-    <>
-      <h1 title="teams" className="text-center section-title my-12 text-textPrimary poppins-semibold text-4xl">
-        Join new Teams
-      </h1>
-      <form
-        id="teams_form"
-        className="flex flex-wrap gap-2 justify-center items-center mb-10"
-        onSubmit={(e) => searchTeam(e, searchTerm)}
-      >
-        <input
-          type="text"
-          className={`w-fit text-textPrimary py-2 px-5 border-[1px] border-textPrimary/40 rounded-md outline-none ${teamsData.length === 0
-            ? "bg-bgPrimary"
-            : " bg-black"}`
-
-          }
-          name="search_teams"
-          id="search_teams"
-          placeholder="Search by skill..."
-          onKeyUp={(e) => {
-            setSearchTerm(e.target.value);
+    <div className="min-h-screen" style={{ backgroundColor: "#0A0A0A" }}>
+      {/* Header */}
+      <div className="relative py-12 px-6 text-center overflow-hidden" style={{ borderBottom: "1px solid #2A2A2A" }}>
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: "linear-gradient(#E8001D 1px, transparent 1px), linear-gradient(90deg, #E8001D 1px, transparent 1px)",
+            backgroundSize: "50px 50px",
           }}
-          disabled={teamsData.length === 0}
         />
-        <button
-          type="submit"
-          disabled={teamsData.length === 0}
-          className={`px-6 py-2 w-fit rounded-lg font-medium
-                      bg-gradient-to-r from-purple-500 to-indigo-500
-                     text-white
-                      hover:scale-105 active:scale-95
-                      shadow-lg shadow-purple-800/20  text-center gap-2 hover:shadow-xl transition-all duration-300 ${teamsData.length === 0
-              ? "cursor-not-allowed"
-              : "cursor-pointer"}`
-
-          }
-        >
-          Search
-        </button>
-        <button
-          onClick={() => fetchTeams()}
-          type="button"
-          className="border border-textBgPrimaryHv text-textSecondary px-6 py-2 w-fit rounded-lg hover:shadow-lg hover:shadow-purple-600/20  text-center gap-2 transition-all duration-300"
-        >
-          Reset
-        </button>
-      </form>
-
-      <div className="w-full flex flex-wrap gap-5">
-        {teamsData.length ? (
-          teamsData.map((t, index) => (
-            <Team
-              key={index}
-              id={t._id}
-              hkNm={t.hackathonName}
-              index={index}
-              desc={t.description}
-              email={t.email}
-              githubLink={t.links[0]?.link || ""}
-              members={t.members}
-              admin={t.admin}
-              name={t.name}
-              skills={t.skills}
-            />
-          ))
-        ) : (
-          <h1 className="text-center w-full m-auto text-gray-500 flex justify-center items-center text-xl poppins-semibold">
-            No teams to show
+        <div className="relative z-10">
+          <span
+            className="text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-sm border mb-4 inline-block"
+            style={{ color: "#E8001D", borderColor: "rgba(232,0,29,0.3)", backgroundColor: "rgba(232,0,29,0.05)" }}
+          >
+            <FontAwesomeIcon icon={faPeopleGroup} className="mr-1" />
+            Discover & Join
+          </span>
+          <h1
+            className="text-4xl md:text-5xl font-bold text-white mt-2 mb-3"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Browse Teams
           </h1>
-        )}
+          <p className="text-base" style={{ color: "#A0A0A0" }}>
+            Explore open hackathon teams and apply to join projects matching your skills.
+          </p>
+        </div>
       </div>
-      <div className="mt-[30vh]">
-        <Footer />
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <form
+          id="teams_form"
+          className="flex flex-wrap gap-3 justify-center items-center mb-10 max-w-xl mx-auto"
+          onSubmit={(e) => searchTeam(e, searchTerm)}
+        >
+          <div className="relative flex-1 min-w-[200px]">
+            <FontAwesomeIcon
+              icon={faSearch}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-xs"
+              style={{ color: "#5A5A5A" }}
+            />
+            <input
+              type="text"
+              style={{ ...inputStyle, paddingLeft: "2.2rem" }}
+              name="search_teams"
+              id="search_teams"
+              placeholder="Search by skill, team name, or hackathon..."
+              onKeyUp={(e) => setSearchTerm(e.target.value)}
+              onFocus={(e) => (e.target.style.borderColor = "#E8001D")}
+              onBlur={(e) => (e.target.style.borderColor = "#2A2A2A")}
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-6 py-2.5 rounded-md font-semibold text-white text-sm transition-all duration-200"
+            style={{
+              background: "linear-gradient(135deg, #E8001D, #FF4444)",
+              boxShadow: "0 4px 16px rgba(232,0,29,0.3)",
+              fontFamily: "'Inter', sans-serif",
+            }}
+          >
+            Search
+          </button>
+          <button
+            onClick={() => {
+              setSearchTerm("");
+              fetchTeams();
+            }}
+            type="button"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-md text-sm transition-all duration-200"
+            style={{ color: "#A0A0A0", border: "1px solid #2A2A2A", backgroundColor: "#111111", fontFamily: "'Inter', sans-serif" }}
+            onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
+            onMouseOut={(e) => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
+          >
+            <FontAwesomeIcon icon={faRotate} />
+            Reset
+          </button>
+        </form>
+
+        <div className="w-full flex flex-wrap gap-6 justify-center items-center">
+          {teamsData.length ? (
+            teamsData.map((t, index) => (
+              <Team
+                key={index}
+                id={t._id}
+                hkNm={t.hackathonName}
+                index={index}
+                desc={t.description}
+                email={t.email}
+                githubLink={t.links[0]?.link || ""}
+                members={t.members}
+                admin={t.admin}
+                name={t.name}
+                skills={t.skills}
+              />
+            ))
+          ) : (
+            <div className="text-center w-full py-16">
+              <h2 className="text-xl font-semibold mb-2" style={{ color: "#5A5A5A", fontFamily: "'Space Grotesk', sans-serif" }}>
+                No teams to display
+              </h2>
+              <p className="text-sm" style={{ color: "#444" }}>
+                Try adjusting your search criteria or create a new team.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
-    </>
+
+      <Footer />
+    </div>
   );
 }

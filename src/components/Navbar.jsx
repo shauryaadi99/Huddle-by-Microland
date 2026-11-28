@@ -17,8 +17,8 @@ import {
   faXmark,
   faBell as bellIcon,
   faRightFromBracket,
+  faBolt,
 } from "@fortawesome/free-solid-svg-icons";
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { useCreds } from "@/hooks/useCreds";
@@ -28,20 +28,16 @@ import { signOut } from "next-auth/react";
 
 const UserNav = ({ menuItems, opened }) => {
   return (
-    <ul
-      className={`navbar-ul z-50 ${
-        !opened ? "max-[1023.9px]:hidden" : "visible"
-      } `}
-    >
+    <ul className={`navbar-ul z-50 ${!opened ? "max-[1023.9px]:hidden" : "visible"}`}>
       {menuItems.map((item, index) => (
         <Link
           key={index}
           href={item.href}
-          className="text-textPrimary text-[1rem] hover:text-indigo-400 flex gap-4 items-center px-1 py-2"
+          className="text-[#A0A0A0] text-[0.9rem] hover:text-[#E8001D] flex gap-3 items-center px-2 py-2 rounded transition-colors duration-150"
         >
           <FontAwesomeIcon
             icon={item.icon}
-            className={`text-xl hover:text-indigo-400 max-[1023.9px]:visible min-[1024px]:hidden`}
+            className="text-lg hover:text-[#E8001D] max-[1023.9px]:visible min-[1024px]:hidden"
           />
           {item.label}
         </Link>
@@ -59,137 +55,138 @@ export default function Navbar() {
   const [over, setOver] = useState(false);
   const [alerts, setAlerts] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [scrolled, setScrolled] = useState(false);
 
   const handleLogOut = async () => {
     signOut();
-    setTimeout(()=>{
-      router.refresh();
-    },1800)
+    setTimeout(() => { router.refresh(); }, 1800);
   };
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   useEffect(() => {
     if (user) {
       socket.emit("get_alerts", { userId: user.id });
-      socket.on("get_alerts", ({ data }) => {
-        setAlerts([...data]);
-      });
-      socket.emit("get_notifs",({userId:user.id}));
-      socket.on("get_notifs", ({ data }) => {
-        setNotifications([...data]);
-      });
-      
+      socket.on("get_alerts", ({ data }) => { setAlerts([...data]); });
+      socket.emit("get_notifs", ({ userId: user.id }));
+      socket.on("get_notifs", ({ data }) => { setNotifications([...data]); });
     }
   }, [user, teamId]);
 
   const menuItems = [
-    { href: "/createTeam", icon: faPlus, label: "Create your Team" },
+    { href: "/createTeam", icon: faPlus, label: "Build a Team" },
     { href: "/teamMates", icon: faUserPlus, label: "Find Teammates" },
-    { href: "/teams", icon: faPeopleGroup, label: "Join a Team" },
+    { href: "/teams", icon: faPeopleGroup, label: "Browse Teams" },
   ];
 
   const userMenuItems = [
-    {
-      href: "/profile",
-      icon: faCircleUser,
-      hoverIcon: hoverUser,
-      name: "Profile",
-    },
-    {
-      href: "/profile/myTeams",
-      icon: faMessage,
-      hoverIcon: msgIcon,
-      name: "TeamChats",
-    },
-    {
-      href: "/profile/joinRequests",
-      icon: faBell,
-      hoverIcon: bellIcon,
-      name: "Notifications",
-    },
+    { href: "/profile", icon: faCircleUser, hoverIcon: hoverUser, name: "Profile" },
+    { href: "/profile/myTeams", icon: faMessage, hoverIcon: msgIcon, name: "TeamChats" },
+    { href: "/profile/joinRequests", icon: faBell, hoverIcon: bellIcon, name: "Notifications" },
   ];
 
   return (
     <>
-      <nav className="navbar w-screen flex gap-2 flex-wrap justify-between items-center">
-        <Link href="/">
-          <p className="text-textPrimary font-semibold text-3xl flex flex-wrap gap-1 items-end cursor-pointer">
-            <span className="text-lg font-extralight"> find</span>
-            <span className="text-lg font-extralight">your</span>
-            <span className="text-textSecondary">&nbsp;HackathonMates</span>
-          </p>
+      <nav
+        className={`navbar w-screen flex gap-2 flex-wrap justify-between items-center transition-all duration-300 ${
+          scrolled ? "shadow-lg shadow-black/50" : ""
+        }`}
+        style={{ backgroundColor: "#0A0A0A", borderBottom: "2px solid #E8001D" }}
+      >
+        {/* Brand */}
+        <Link href="/" className="flex flex-col group select-none">
+          <span
+            className="text-2xl font-bold tracking-tight text-white group-hover:text-[#E8001D] transition-colors duration-200 leading-none"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Huddle<span className="text-[#E8001D]">.</span>
+          </span>
+          <span
+            className="text-[10px] tracking-widest uppercase font-semibold text-[#888888] group-hover:text-white transition-colors duration-200 mt-1"
+            style={{ fontFamily: "'Inter', sans-serif", letterSpacing: "0.15em" }}
+          >
+            by <span className="text-[#E8001D]">MicroLand</span>
+          </span>
         </Link>
 
+        {/* Right side */}
         {!user ? (
-          <Link
-            href="/login"
-            className="px-8 py-3 rounded-lg font-medium border border-textBgPrimaryHv text-textBgPrimaryHv hover:border-transparent
-                      hover:bg-gradient-to-r from-purple-500 to-indigo-500 
-                     hover:text-white active:scale-95 shadow-lg shadow-purple-800/20  text-center gap-2 hover:shadow-xl transition-all duration-300"
-          >
-            Login
-          </Link>
-        ) : (
-          <div className="flex items-center gap-4">
-            <UserNav menuItems={menuItems} opened={opened} />
-            <button
-              onClick={handleLogOut}
-              className="w-fit text-textPrimary hover:text-indigo-400 relative"
-              onMouseOver={() => {
-                setOver(true);
-              }}
-              onMouseOut={() => {
-                setOver(false);
-              }}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/login"
+              className="text-[#A0A0A0] hover:text-white text-sm font-medium transition-colors px-3 py-2"
             >
-              <FontAwesomeIcon icon={faRightFromBracket} className="text-2xl" />
-              <span
-                className={`bg-slate-600 text-textPrimary px-2 py-1 text-sm rounded-md absolute bottom-[1.75rem] left-[-.9rem] ${
-                  over ? "visible" : "hidden"
-                }`}
-              >
-                LogOut
-              </span>
-            </button>
-            {userMenuItems.map((m, i) => (
-              <Link
-                key={i}
-                href={m.href}
-                className={`relative text-textPrimary flex gap-4 items-center px-1 py-2 ${
-                  m.name === "Notifications" && "w-16"
-                }`}
-                onMouseOver={() => setHoverIndex(i)}
-                onMouseOut={() => setHoverIndex(null)}
-              >
-                <FontAwesomeIcon
-                  icon={hoverIndex === i ? m.hoverIcon : m.icon}
-                  className={`text-[1.75rem] ${
-                    hoverIndex === i ? "text-indigo-400" : "text-textPrimary"
-                  }`}
-                />
-                {m.name === "Notifications" && (
-                  <span className="absolute -top-1 right-3 bg-blue-100 text-blue-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                    {alerts.length}
-                  </span>
-                )}
-                {m.name === "TeamChats" && (
-                  <span className="absolute -top-3 left-[1.5rem] bg-blue-100 text-blue-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                    {notifications.length}
-                  </span>
-                )}
-                <span
-                  className={`bg-slate-600 z-40 text-textPrimary px-2 py-1 text-sm rounded-md absolute bottom-[2.2rem] ${
-                    m.name === "Notifications" ? "-left-11" : "-left-3"
-                  } ${hoverIndex === i ? "visible" : "hidden"}`}
-                >
-                  {m.name}
-                </span>
-              </Link>
-            ))}
+              Sign In
+            </Link>
+            <Link
+              href="/signup"
+              className="text-sm font-semibold px-5 py-2 rounded-md transition-all duration-200 text-white"
+              style={{ background: "linear-gradient(135deg, #E8001D, #FF4444)" }}
+              onMouseOver={e => (e.currentTarget.style.background = "linear-gradient(135deg, #B5001A, #E8001D)")}
+              onMouseOut={e => (e.currentTarget.style.background = "linear-gradient(135deg, #E8001D, #FF4444)")}
+            >
+              Get Started
+            </Link>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <UserNav menuItems={menuItems} opened={opened} />
 
-            <FontAwesomeIcon
-              icon={opened ? faXmark : faBars}
-              className="text-textPrimary text-2xl border border-textPrimary p-1 rounded-md cursor-pointer max-[1023.9px]:visible min-[1024px]:hidden"
+            {/* User icon buttons */}
+            <div className="flex items-center gap-2">
+              {/* Logout */}
+              <button
+                onClick={handleLogOut}
+                className="relative text-[#A0A0A0] hover:text-[#E8001D] p-2 rounded transition-colors"
+                onMouseOver={() => setOver(true)}
+                onMouseOut={() => setOver(false)}
+                title="Logout"
+              >
+                <FontAwesomeIcon icon={faRightFromBracket} className="text-xl" />
+                <span className={`absolute -bottom-7 right-0 bg-[#1A1A1A] border border-[#2A2A2A] text-white px-2 py-0.5 text-xs rounded whitespace-nowrap ${over ? "visible" : "hidden"}`}>
+                  Logout
+                </span>
+              </button>
+
+              {userMenuItems.map((m, i) => (
+                <Link
+                  key={i}
+                  href={m.href}
+                  className={`relative text-[#A0A0A0] hover:text-[#E8001D] p-2 rounded transition-colors ${m.name === "Notifications" ? "w-10" : ""}`}
+                  onMouseOver={() => setHoverIndex(i)}
+                  onMouseOut={() => setHoverIndex(null)}
+                  title={m.name}
+                >
+                  <FontAwesomeIcon
+                    icon={hoverIndex === i ? m.hoverIcon : m.icon}
+                    className="text-xl"
+                  />
+                  {m.name === "Notifications" && alerts.length > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-[#E8001D] text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                      {alerts.length > 9 ? "9+" : alerts.length}
+                    </span>
+                  )}
+                  {m.name === "TeamChats" && notifications.length > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-[#1E6FFF] text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                      {notifications.length > 9 ? "9+" : notifications.length}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
+
+            {/* Hamburger (mobile) */}
+            <button
+              className="text-[#A0A0A0] text-xl border border-[#2A2A2A] p-1.5 rounded cursor-pointer max-[1023.9px]:flex min-[1024px]:hidden hover:border-[#E8001D] hover:text-[#E8001D] transition-colors"
               onClick={() => setOpened(!opened)}
-            />
+              aria-label="Toggle menu"
+            >
+              <FontAwesomeIcon icon={opened ? faXmark : faBars} />
+            </button>
           </div>
         )}
       </nav>

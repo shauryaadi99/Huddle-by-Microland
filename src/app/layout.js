@@ -47,7 +47,11 @@ const Layout = async ({ children }) => {
 };
 
 export default async function RootLayout({ children }) {
-  await dbConn();
+  try {
+    await dbConn();
+  } catch (err) {
+    console.warn("MongoDB initial connection deferred:", err.message);
+  }
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

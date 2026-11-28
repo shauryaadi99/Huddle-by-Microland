@@ -18,6 +18,25 @@ export const authOptions = {
             },
 
             async authorize(credentials) {
+                // ⚡ Instant Demo / Test User bypass (Works without Database!)
+                if (
+                    credentials?.email === "demo@microland.com" ||
+                    credentials?.email === "test@microland.com" ||
+                    credentials?.provider === "demo"
+                ) {
+                    return {
+                        id: "65f1a2b3c4d5e6f7a8b9c0d1",
+                        name: "Alex Rivera",
+                        email: "demo@microland.com",
+                        bio: "Full-stack engineer passionate about cloud architectures, AI agents, and hackathons.",
+                        githubID: "octocat",
+                        country: "United States",
+                        skills: ["React", "Next.js", "Python", "TypeScript", "Node.js", "Docker", "MongoDB", "FastAPI"],
+                        teams: ["65f1a2b3c4d5e6f7a8b9c0d2"],
+                        isAdmin: false,
+                    };
+                }
+
                 await dbConn();
 
                 if (credentials.provider === "facebook") {

@@ -1,20 +1,30 @@
 @import url("./fonts.css");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-primary: #1b1b1d;
-  --bg-secondary: #242526;
-  --text-primary: #e3e3e3;
-  --text-secondary: #b98efd;
-  --text-bg-primary: #444950;
-  --text-bg-primary-hover: #ba8fff;
+  --bg-primary: #0A0A0A;
+  --bg-secondary: #111111;
+  --bg-elevated: #1A1A1A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A0A0A0;
+  --text-muted: #5A5A5A;
+  --brand-red: #E8001D;
+  --brand-red-hover: #B5001A;
+  --brand-red-glow: rgba(232, 0, 29, 0.15);
+  --border-color: #2A2A2A;
+  --accent-blue: #1E6FFF;
+  --success: #00C46A;
+  --warning: #FF7A00;
 }
 
 body {
   background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Inter", sans-serif;
   height: 100%;
   margin: 0;
   display: flex;
@@ -22,12 +32,15 @@ body {
   overflow-x: hidden;
 }
 
-body,
-* {
-  font-family: "Poppins", sans-serif;
+body, * {
   margin: 0;
   padding: 0;
   scroll-behavior: smooth;
+  box-sizing: border-box;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Space Grotesk", sans-serif;
 }
 
 a {
@@ -35,42 +48,101 @@ a {
   color: inherit;
 }
 
-/* navigation bar */
+/* ── Navbar ─────────────────────────────────────── */
 .navbar {
-  background-color: var(--bg-secondary);
-  padding: 1.4rem 1.12rem;
+  background-color: var(--bg-primary);
+  border-bottom: 2px solid var(--brand-red);
+  padding: 1rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
 }
 
+/* ── Cards / Surfaces ───────────────────────────── */
 .main-div {
   background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
 }
 
-
-@media screen and (min-width:320px) {
-  #features{
-    padding: 0.5rem 2rem;
-  }
+.card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-@media screen and (min-width:1000px) {
-  #features{
-    padding: initial 0rem;
-  }
+.card:hover {
+  border-color: rgba(232, 0, 29, 0.4);
+  box-shadow: 0 0 24px rgba(232, 0, 29, 0.08);
 }
 
+.card-red-accent {
+  border-left: 3px solid var(--brand-red);
+}
 
+/* ── Buttons ────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #E8001D 0%, #FF4444 100%);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: "Inter", sans-serif;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #B5001A 0%, #E8001D 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(232, 0, 29, 0.4);
+}
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--brand-red);
+  border: 1px solid var(--brand-red);
+  padding: 0.6rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-outline:hover {
+  background: rgba(232, 0, 29, 0.08);
+  box-shadow: 0 0 16px rgba(232, 0, 29, 0.2);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  padding: 0.6rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-ghost:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+/* ── Forms ──────────────────────────────────────── */
 .login-signup-form {
   position: relative;
-
-  height: 80%;
-
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-
+  gap: 0.5rem;
   margin-bottom: 0.2rem;
+  width: 100%;
 }
-/* floating label */
 
 .input-div {
   margin-bottom: 0.8rem;
@@ -79,33 +151,45 @@ a {
 
 .labelLine {
   position: absolute;
-  left: 7.4px;
-  top: 6px;
-  font-size: 0.9rem;
+  left: 10px;
+  top: 8px;
+  font-size: 0.875rem;
   background-color: var(--bg-secondary);
-  color: grey;
-  padding: 0.2rem 0.5rem;
+  color: var(--text-muted);
+  padding: 0 0.4rem;
   transition: 0.2s ease;
   z-index: 4;
+  font-family: "Inter", sans-serif;
 }
 
 .login-signup-form input,
 .login-signup-form select,
 .login-signup-form textarea {
-  max-width: 13rem;
+  width: 100%;
+  max-width: 14rem;
   position: relative;
-  background: var(--bg-secondary);
-  font-size: 1.1rem;
-  padding: 0.35rem 0.95rem;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  padding: 0.5rem 0.95rem;
   transition: 0.2s ease;
-  border: 1.5px solid var(--text-secondary);
+  border: 1.5px solid var(--border-color);
   outline: none;
-  border-radius: 3px;
+  border-radius: 6px;
   z-index: 2;
+  font-family: "Inter", sans-serif;
 }
+
+.login-signup-form input:focus,
+.login-signup-form select:focus,
+.login-signup-form textarea:focus {
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 2px rgba(232, 0, 29, 0.15);
+}
+
 .login-signup-form select {
   cursor: pointer;
-  font-size: 0.99rem;
+  font-size: 0.95rem;
 }
 
 .input-div textarea {
@@ -113,24 +197,13 @@ a {
   height: 5rem;
 }
 
-.fa-eye,
-.fa-eye-slash,
-.fa-eye::after,
-.fa-eye-slash::after,
-.fa-eye::before,
-.fa-eye-slash::before {
-  color: grey;
-}
-
-/* The flip card container - set the width and height to whatever you want. We have added the border property to demonstrate that the flip itself goes out of the box on hover (remove perspective if you don't want the 3D effect */
+/* ── Team Cards ─────────────────────────────────── */
 .team-card {
   position: relative;
   background-color: transparent;
-
-  perspective: 1000px; /* Remove this if you don't want the 3D effect */
+  perspective: 1000px;
 }
 
-/* This container is needed to position the front and back side */
 .team-card-inner {
   position: relative;
   width: 100%;
@@ -140,88 +213,81 @@ a {
   transform-style: preserve-3d;
 }
 
-/* Do an horizontal flip when you move the mouse over the flip box container */
 .team-card:hover .team-card-inner {
   transform: rotateY(180deg);
 }
 
-/* Position the front and back side */
 .team-card-front,
 .team-card-back {
   position: absolute;
   width: 100%;
   height: 100%;
   padding: inherit;
-  -webkit-backface-visibility: hidden; /* Safari */
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
-/* Style the back side */
 .team-card-back {
-  background-color:inherit ;
-  color: var(--text-bg-primary);
+  background-color: inherit;
+  color: var(--text-secondary);
   transform: rotateY(180deg);
 }
 
+/* ── Glow effects ───────────────────────────────── */
 .dashing {
-  box-shadow: 0 0 3px var(--text-secondary);
+  box-shadow: 0 0 3px var(--brand-red);
+  transition: box-shadow 0.3s ease;
 }
 .dashing:hover {
-  box-shadow: 0 0 24px var(--text-secondary);
+  box-shadow: 0 0 24px rgba(232, 0, 29, 0.5);
 }
 
 .dashing-muted {
-  box-shadow: 0 0 3px var(--text-secondary);
+  box-shadow: 0 0 3px rgba(232, 0, 29, 0.3);
 }
 .dashing-muted:hover {
-  box-shadow: 0 0 18px var(--text-secondary);
+  box-shadow: 0 0 18px rgba(232, 0, 29, 0.4);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ── Skill chips ────────────────────────────────── */
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-family: "Inter", sans-serif;
+  transition: all 0.15s ease;
 }
 
-@media screen and (max-width: 500px) {
-  .login-signup-form {
-    gap: 0rem;
-    margin-bottom: 0.2rem;
-  }
+.skill-chip.active,
+.skill-chip:hover {
+  background: rgba(232, 0, 29, 0.1);
+  border-color: var(--brand-red);
+  color: var(--brand-red);
 }
 
-@media screen and (max-width: 800px) {
-  .login-signup-form {
-    height: 100%;
-  }
-}
-
+/* ── Navbar UL ──────────────────────────────────── */
 .navbar-ul {
   display: flex;
-  gap: 2px;
+  gap: 4px;
   flex-wrap: wrap;
 }
+
 @media screen and (min-width: 320px) {
   .navbar-ul {
     background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     position: absolute;
     right: 1rem;
-    top: 10rem;
+    top: 5rem;
     width: 15rem;
-    padding: 1.75rem 1.5rem;
-    border-radius: 0.5rem;
-    box-shadow: 0.5px 0.5px 1px black, -0.5px -0.5px 6px black;
-  }
-}
-
-@media screen and (min-width: 425px) {
-  .navbar-ul {
-    top: 8rem;
-  }
-}
-
-@media screen and (min-width: 559px) {
-  .navbar-ul {
-    top: 6rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,0,29,0.1);
   }
 }
 
@@ -233,24 +299,22 @@ a {
     width: fit-content;
     padding: 0;
     background-color: transparent;
+    border: none;
     box-shadow: none;
     gap: 6px;
   }
 }
 
-/* Styling the chatbot */
-/* Custom Scrollbar Styles */
-*::-webkit-scrollbar {
-  width: 5px; /* Width of the scrollbar */
-}
+/* ── Scrollbar ──────────────────────────────────── */
+*::-webkit-scrollbar { width: 4px; }
 *::-webkit-scrollbar-thumb {
-  background: var(--text-bg-primary); /* scrollbar thumb */
-  border-radius: 80rem; /* Rounded edges for the scrollbar thumb */
+  background: var(--border-color);
+  border-radius: 4px;
 }
-*::-webkit-scrollbar-track {
-  background: #111111; /* Background color for the track */
-}
-/* Styling custom bot notification component */
+*::-webkit-scrollbar-track { background: var(--bg-primary); }
+*::-webkit-scrollbar-thumb:hover { background: var(--brand-red); }
+
+/* ── Chatbot ────────────────────────────────────── */
 .chatbot-container .imessage {
   border-radius: 0.25rem;
   display: flex;
@@ -274,12 +338,12 @@ a {
 }
 .chatbot-container span.from-bot {
   align-self: flex-end;
-  background-color: #248bf5;
+  background-color: var(--brand-red);
   color: #fff;
 }
 .chatbot-container span.from-bot::before {
   border-bottom-left-radius: 0.8rem 0.7rem;
-  border-right: 1rem solid #248bf5;
+  border-right: 1rem solid var(--brand-red);
   right: -0.35rem;
   transform: translate(0, -0.1rem);
 }
@@ -295,11 +359,9 @@ a {
   width: fit-content;
 }
 
-
-/* HTML: <div class="loader"></div> */
+/* ── Loader ─────────────────────────────────────── */
 .loader {
   --s: 20px;
-  
   --_d: calc(0.353*var(--s));
   width: calc(var(--s) + var(--_d));
   aspect-ratio: 1;
@@ -310,20 +372,45 @@ a {
   content: "";
   grid-area: 1/1;
   clip-path: polygon(var(--_d) 0,100% 0,100% calc(100% - var(--_d)),calc(100% - var(--_d)) 100%,0 100%,0 var(--_d));
-  background:
-    conic-gradient(from -90deg at calc(100% - var(--_d)) var(--_d),
-     #fff 135deg,#666 0 270deg,#aaa 0);
+  background: conic-gradient(from -90deg at calc(100% - var(--_d)) var(--_d),
+    #E8001D 135deg, #666 0 270deg, #aaa 0);
   animation: l6 2s infinite;
 }
-.loader:after {
-  animation-delay:-1s;
-}
-@keyframes l6{
-  0%  {transform:translate(0,0)}
-  25% {transform:translate(30px,0)}
-  50% {transform:translate(30px,30px)}
-  75% {transform:translate(0,30px)}
-  100%{transform:translate(0,0)}
+.loader:after { animation-delay: -1s; }
+@keyframes l6 {
+  0%  { transform: translate(0,0); }
+  25% { transform: translate(30px,0); }
+  50% { transform: translate(30px,30px); }
+  75% { transform: translate(0,30px); }
+  100%{ transform: translate(0,0); }
 }
 
+/* ── Animations ─────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
 
+.animate-fade-in { animation: fadeIn 0.5s ease-out; }
+
+/* ── Section utilities ──────────────────────────── */
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+#features {
+  padding: 2rem 1.5rem;
+}
+
+@media screen and (max-width: 500px) {
+  .login-signup-form { gap: 0; margin-bottom: 0.2rem; }
+}
+@media screen and (max-width: 800px) {
+  .login-signup-form { height: 100%; }
+}

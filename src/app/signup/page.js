@@ -6,6 +6,16 @@ import Link from "next/link";
 
 import { faEye, faEyeSlash } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faUser,
+  faEnvelope,
+  faLock,
+  faGlobe,
+  faFileLines,
+  faCode,
+  faBolt,
+} from "@fortawesome/free-solid-svg-icons";
+import { faGithub } from "@fortawesome/free-brands-svg-icons";
 
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -13,7 +23,6 @@ import LoadingComponent from "../loading";
 import Footer from "@/components/Footer";
 import { useCreds } from "@/hooks/useCreds";
 import { checkValidGithubId } from "@/lib/checkValidGithubId";
-
 
 const countries = [
   "Afghanistan",
@@ -260,9 +269,38 @@ const countries = [
   "Zimbabwe",
 ];
 
+const cardStyle = {
+  backgroundColor: "#111111",
+  border: "1px solid #2A2A2A",
+  borderRadius: "8px",
+};
+
+const inputStyle = {
+  width: "100%",
+  backgroundColor: "#1A1A1A",
+  border: "1px solid #2A2A2A",
+  borderRadius: "6px",
+  color: "#FFFFFF",
+  padding: "0.65rem 0.95rem",
+  fontSize: "0.9rem",
+  outline: "none",
+  fontFamily: "'Inter', sans-serif",
+  transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+};
+
+const focusHandlers = {
+  onFocus: (e) => {
+    e.target.style.borderColor = "#E8001D";
+    e.target.style.boxShadow = "0 0 0 2px rgba(232,0,29,0.1)";
+  },
+  onBlur: (e) => {
+    e.target.style.borderColor = "#2A2A2A";
+    e.target.style.boxShadow = "none";
+  },
+};
+
 export default function Signup() {
   const { user, isLoading } = useCreds();
-  //router
   const router = useRouter();
 
   useLayoutEffect(() => {
@@ -418,403 +456,553 @@ export default function Signup() {
     }
   };
 
-  const onFocusStyle = {
-    padding: "0 0.5rem",
-    color: " var(--text-secondary)",
-    transform: " translate(-10px, -17px) scale(0.8)",
-    zIndex: "8",
-  };
-
-  const getStyle = (isFocus) => {
-    return isFocus ? onFocusStyle : { display: "inherit" };
-  };
+  if (isLoading) return <LoadingComponent />;
 
   return (
     <>
-      {isLoading ? (
-        <>
-          <LoadingComponent />
-        </>
-      ) : (
-        <>
-          <div className="main-div w-1/3 max-[900px]:w-full  p-7 m-auto mt-10 flex flex-col gap-2 justify-center items-center">
+      <div
+        className="min-h-screen flex flex-col items-center justify-center px-4 py-16 relative"
+        style={{ backgroundColor: "#0A0A0A" }}
+      >
+        {/* BG grid */}
+        <div
+          className="absolute inset-0 opacity-[0.025]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px, #E8001D 1px, transparent 0)",
+            backgroundSize: "40px 40px",
+          }}
+        />
+
+        <div className="relative z-10 w-full max-w-lg">
+          {/* Logo */}
+          <div className="text-center mb-8">
+            <Link href="/" className="inline-flex flex-col items-center group select-none">
+              <span
+                className="text-3xl font-bold tracking-tight text-white group-hover:text-[#E8001D] transition-colors duration-200 leading-none"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Huddle<span className="text-[#E8001D]">.</span>
+              </span>
+              <span
+                className="text-[10px] tracking-widest uppercase font-semibold text-[#888888] mt-1"
+                style={{ fontFamily: "'Inter', sans-serif", letterSpacing: "0.15em" }}
+              >
+                by <span className="text-[#E8001D]">MicroLand</span>
+              </span>
+            </Link>
             <h1
-              title="sign up"
-              className="text-center section-title text-textPrimary poppins-semibold text-[28px]"
+              className="text-2xl font-bold text-white mt-4 mb-1"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              Join The Community Now!
+              Join The Community
             </h1>
+            <p className="text-sm" style={{ color: "#A0A0A0" }}>
+              Create your account and find your perfect hackathon team
+            </p>
+          </div>
+
+          {/* Card */}
+          <div className="p-8 flex flex-col gap-5" style={cardStyle}>
             <form
               onSubmit={handleSubmit}
-              className="login-signup-form"
+              className="flex flex-col gap-4"
               id="signup"
             >
-              <div className="flex flex-wrap gap-2">
-                <div className="input-div">
+              {/* Row: Name + Country */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                {/* Name */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <FontAwesomeIcon
+                      icon={faUser}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Name
+                  </label>
                   <input
                     type="text"
-                    onFocus={() => {
-                      setFocusObj((prev) => ({ ...prev, nameFocus: true }));
-                    }}
-                    onBlur={(e) => {
-                      if (e.target.value === "") {
-                        setFocusObj((prev) => ({ ...prev, nameFocus: false }));
-                      } else {
-                        setFocusObj((prev) => ({ ...prev, nameFocus: true }));
-                      }
-                    }}
                     id="name"
                     name="name"
                     aria-describedby="name"
-                    className="text-textPrimary"
+                    style={inputStyle}
+                    placeholder="Your full name"
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#E8001D";
+                      e.target.style.boxShadow =
+                        "0 0 0 2px rgba(232,0,29,0.1)";
+                      setFocusObj((prev) => ({ ...prev, nameFocus: true }));
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = "#2A2A2A";
+                      e.target.style.boxShadow = "none";
+                      if (e.target.value === "")
+                        setFocusObj((prev) => ({ ...prev, nameFocus: false }));
+                      else
+                        setFocusObj((prev) => ({ ...prev, nameFocus: true }));
+                    }}
                     suppressHydrationWarning
                     required
                   />
-                  <label
-                    htmlFor="name"
-                    className="labelLine"
-                    style={getStyle(focusObj.nameFocus)}
-                  >
-                    Name
-                  </label>
                 </div>
 
-                <div className="input-div">
+                {/* Country */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <FontAwesomeIcon
+                      icon={faGlobe}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Country
+                  </label>
                   <select
-                    className="form-select text-textSecondary"
                     autoComplete="country"
                     id="country"
                     name="country"
                     defaultValue={"India"}
-                    onChange={(e) => {
-                      e.preventDefault();
-                    }}
+                    onChange={(e) => e.preventDefault()}
                     title="country"
                     suppressHydrationWarning
                     required
+                    style={{
+                      ...inputStyle,
+                      cursor: "pointer",
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#E8001D";
+                      e.target.style.boxShadow =
+                        "0 0 0 2px rgba(232,0,29,0.1)";
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = "#2A2A2A";
+                      e.target.style.boxShadow = "none";
+                    }}
                   >
                     {countries.map((country) => (
-                      <option key={country} value={country}>
+                      <option
+                        key={country}
+                        value={country}
+                        style={{ backgroundColor: "#1A1A1A", color: "#FFFFFF" }}
+                      >
                         {country}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="input-div">
+
+              {/* Row: Email + GitHub ID */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                {/* Email */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <FontAwesomeIcon
+                      icon={faEnvelope}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Email
+                  </label>
                   <input
                     type="email"
-                    onFocus={() => {
+                    id="email"
+                    name="email"
+                    aria-describedby="emailSignup"
+                    style={inputStyle}
+                    placeholder="you@example.com"
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#E8001D";
+                      e.target.style.boxShadow =
+                        "0 0 0 2px rgba(232,0,29,0.1)";
                       setFocusObj((prev) => ({ ...prev, emailFocus: true }));
                     }}
                     onBlur={(e) => {
-                      if (e.target.value === "") {
+                      e.target.style.borderColor = "#2A2A2A";
+                      e.target.style.boxShadow = "none";
+                      if (e.target.value === "")
                         setFocusObj((prev) => ({
                           ...prev,
                           emailFocus: false,
                         }));
-                      } else {
-                        setFocusObj((prev) => ({
-                          ...prev,
-                          emailFocus: true,
-                        }));
-                      }
+                      else
+                        setFocusObj((prev) => ({ ...prev, emailFocus: true }));
                     }}
-                    id="email"
-                    name="email"
-                    aria-describedby="emailSignup"
-                    className="text-textPrimary"
                     suppressHydrationWarning
                     required
                   />
-                  <label
-                    htmlFor="email"
-                    className="labelLine"
-                    style={getStyle(focusObj.emailFocus)}
-                  >
-                    Email
-                  </label>
                 </div>
-                <div className="input-div">
+
+                {/* GitHub ID */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <FontAwesomeIcon
+                      icon={faGithub}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    GitHub ID
+                  </label>
                   <input
                     type="text"
-                    onFocus={() => {
-                      setFocusObj((prev) => ({ ...prev, ghFocus: true }));
-                    }}
-                    onBlur={(e) => {
-                      if (e.target.value === "") {
-                        setFocusObj((prev) => ({
-                          ...prev,
-                          ghFocus: false,
-                        }));
-                      } else {
-                        setFocusObj((prev) => ({
-                          ...prev,
-                          ghFocus: true,
-                        }));
-                      }
-                    }}
                     id="githubID"
                     name="githubID"
                     aria-describedby="githubID"
-                    className="text-textPrimary"
+                    style={inputStyle}
+                    placeholder="your-github-username"
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#E8001D";
+                      e.target.style.boxShadow =
+                        "0 0 0 2px rgba(232,0,29,0.1)";
+                      setFocusObj((prev) => ({ ...prev, ghFocus: true }));
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = "#2A2A2A";
+                      e.target.style.boxShadow = "none";
+                      if (e.target.value === "")
+                        setFocusObj((prev) => ({ ...prev, ghFocus: false }));
+                      else
+                        setFocusObj((prev) => ({ ...prev, ghFocus: true }));
+                    }}
                     suppressHydrationWarning
                     required
                   />
-                  <label
-                    htmlFor="githubID"
-                    className="labelLine"
-                    style={getStyle(focusObj.ghFocus)}
-                  >
-                    Github ID
-                  </label>
                 </div>
               </div>
-              <span className="text-xs mb-2.5 text-textBgPrimaryHv hidden min-[480px]:block w-auto max-[480px]:max-w-56">
-                *Skills should be ',' separated. Eg.: React.js, Node.js,
-                Docker,MongoDB*
-                <br />
-                <br />
-                *Atleast 5 skills should be added*
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <div className="input-div">
+
+              {/* Row: Bio + Skills */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                {/* Bio */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <FontAwesomeIcon
+                      icon={faFileLines}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Bio
+                  </label>
                   <textarea
-                    onFocus={() => {
-                      setFocusObj((prev) => ({ ...prev, descFocus: true }));
-                    }}
-                    onBlur={(e) => {
-                      if (e.target.value === "") {
-                        setFocusObj((prev) => ({
-                          ...prev,
-                          descFocus: false,
-                        }));
-                      } else {
-                        setFocusObj((prev) => ({ ...prev, descFocus: true }));
-                      }
-                    }}
                     id="bio"
                     name="bio"
                     aria-describedby="bio"
-                    className="text-textPrimary"
                     maxLength={100}
                     suppressHydrationWarning
                     required
-                  ></textarea>
-                  <label
-                    htmlFor="bio"
-                    className="labelLine"
-                    style={
-                      focusObj.descFocus
-                        ? { ...onFocusStyle }
-                        : { display: "inherit" }
-                    }
-                  >
-                    Bio
-                  </label>
+                    placeholder="Tell us about yourself (max 100 chars)"
+                    rows={3}
+                    style={inputStyle}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#E8001D";
+                      e.target.style.boxShadow =
+                        "0 0 0 2px rgba(232,0,29,0.1)";
+                      setFocusObj((prev) => ({ ...prev, descFocus: true }));
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = "#2A2A2A";
+                      e.target.style.boxShadow = "none";
+                      if (e.target.value === "")
+                        setFocusObj((prev) => ({ ...prev, descFocus: false }));
+                      else
+                        setFocusObj((prev) => ({ ...prev, descFocus: true }));
+                    }}
+                  />
                 </div>
-                <span className="text-xs mb-2.5 text-textBgPrimaryHv hidden max-[480px]:block w-auto max-[500px]:max-w-56">
-                  *Skills should be ',' separated. Eg.: React.js, Node.js,
-                  Docker,MongoDB*
-                  <br />
-                  <br />
-                  *Atleast 5 skills should be added*
-                </span>
-                <div className="input-div">
+
+                {/* Skills */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <FontAwesomeIcon
+                      icon={faCode}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Skills
+                  </label>
                   <textarea
-                    onFocus={() => {
+                    id="skills"
+                    name="skills"
+                    aria-describedby="skills"
+                    title="Atleast 5 Skills should be added!"
+                    suppressHydrationWarning
+                    required
+                    placeholder="React.js, Node.js, Docker, MongoDB, ... (min 5, comma-separated)"
+                    rows={3}
+                    style={inputStyle}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#E8001D";
+                      e.target.style.boxShadow =
+                        "0 0 0 2px rgba(232,0,29,0.1)";
                       setFocusObj((prev) => ({ ...prev, skillsFocus: true }));
                     }}
                     onBlur={(e) => {
-                      if (e.target.value === "") {
+                      e.target.style.borderColor = "#2A2A2A";
+                      e.target.style.boxShadow = "none";
+                      if (e.target.value === "")
                         setFocusObj((prev) => ({
                           ...prev,
                           skillsFocus: false,
                         }));
-                      } else {
+                      else
                         setFocusObj((prev) => ({
                           ...prev,
                           skillsFocus: true,
                         }));
-                      }
                     }}
-                    id="skills"
-                    name="skills"
-                    aria-describedby="skills"
-                    className="text-textPrimary"
-                    title="Atleast 5 Skills should be added!"
-                    suppressHydrationWarning
-                    required
-                  ></textarea>
-                  <label
-                    htmlFor="skills"
-                    className="labelLine"
-                    style={getStyle(focusObj.skillsFocus)}
-                  >
-                    Skills
-                  </label>
+                  />
                 </div>
               </div>
-              <span
-                className={
-                  isSame
-                    ? "text-xs mb-3.5 text-textSecondary opacity-100 w-auto max-[480px]:max-w-56"
-                    : "text-xs mb-3.5 text-[#fa6d6d] opacity-100 w-auto max-[480px]:max-w-56"
-                }
-              >
-                *password & confirm password should be same*
-              </span>
-              {password !== "" && (
-                <span
-                  className={
-                    isStrong
-                      ? "text-xs mb-3.5 text-green-500 opacity-100 w-auto max-[480px]:max-w-56"
-                      : "text-xs mb-3.5 text-[#fa6d6d] opacity-100 w-auto max-[480px]:max-w-56"
-                  }
-                >
-                  {isStrong
-                    ? "*Password Strength : Strong*"
-                    : "*Password Strength : Weak*"}
-                </span>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <div className="input-div">
-                  <input
-                    type={isShown ? "text" : "password"}
-                    className="form-control text-textPrimary"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      matchWCPassword(e);
-                      checkPasswordStrength(e.target.value);
-                    }}
-                    onFocus={(e) => {
-                      setFocusObj((prev) => ({ ...prev, passWFocus: true }));
-                      matchWCPassword(e);
-                      checkPasswordStrength(e.target.value);
-                    }}
-                    onBlur={(e) => {
-                      if (e.target.value === "") {
-                        setFocusObj((prev) => ({
-                          ...prev,
-                          passWFocus: false,
-                        }));
-                      } else {
-                        setFocusObj((prev) => ({ ...prev, passWFocus: true }));
-                      }
 
-                      matchWCPassword(e);
-                      checkPasswordStrength(e.target.value);
-                    }}
-                    name="password"
-                    id="password"
-                    minLength={8}
-                    suppressHydrationWarning
-                    required
-                  />
+              {/* Password match / strength hints */}
+              <div className="flex flex-col gap-1">
+                <span
+                  className="text-xs"
+                  style={{ color: isSame ? "#5A5A5A" : "#fa6d6d" }}
+                >
+                  *password &amp; confirm password should be same*
+                </span>
+                {password !== "" && (
                   <span
-                    className={
-                      "absolute top-2 left-[82%] w-[6.5rem] bg-transparent z-10"
-                    }
+                    className="text-xs"
+                    style={{ color: isStrong ? "#22c55e" : "#fa6d6d" }}
+                  >
+                    {isStrong
+                      ? "*Password Strength : Strong*"
+                      : "*Password Strength : Weak*"}
+                  </span>
+                )}
+              </div>
+
+              {/* Row: Password + Confirm Password */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                {/* Password */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
                   >
                     <FontAwesomeIcon
-                      icon={isShown ? faEyeSlash : faEye}
-                      className="cursor-pointer"
+                      icon={faLock}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={isShown ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        matchWCPassword(e);
+                        checkPasswordStrength(e.target.value);
+                      }}
+                      onFocus={(e) => {
+                        e.target.style.borderColor = "#E8001D";
+                        e.target.style.boxShadow =
+                          "0 0 0 2px rgba(232,0,29,0.1)";
+                        setFocusObj((prev) => ({ ...prev, passWFocus: true }));
+                        matchWCPassword(e);
+                        checkPasswordStrength(e.target.value);
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor = "#2A2A2A";
+                        e.target.style.boxShadow = "none";
+                        if (e.target.value === "")
+                          setFocusObj((prev) => ({
+                            ...prev,
+                            passWFocus: false,
+                          }));
+                        else
+                          setFocusObj((prev) => ({
+                            ...prev,
+                            passWFocus: true,
+                          }));
+                        matchWCPassword(e);
+                        checkPasswordStrength(e.target.value);
+                      }}
+                      name="password"
+                      id="password"
+                      minLength={8}
+                      style={{ ...inputStyle, paddingRight: "2.8rem" }}
+                      placeholder="Min. 8 characters"
+                      suppressHydrationWarning
+                      required
+                    />
+                    <button
+                      type="button"
                       onClick={() => {
                         setIsShown(!isShown);
                         document.getElementById("password").focus();
                       }}
-                    />
-                  </span>
-                  <label
-                    htmlFor="password"
-                    className="labelLine"
-                    style={getStyle(focusObj.passWFocus)}
-                  >
-                    Password
-                  </label>
+                      className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                      style={{ color: "#5A5A5A" }}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.color = "#A0A0A0")
+                      }
+                      onMouseOut={(e) =>
+                        (e.currentTarget.style.color = "#5A5A5A")
+                      }
+                    >
+                      <FontAwesomeIcon
+                        icon={isShown ? faEyeSlash : faEye}
+                        className="text-sm"
+                      />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="input-div">
-                  <input
-                    type={isCPShown ? "text" : "password"}
-                    className="form-control text-textPrimary"
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value);
-                      matchWPassword(e);
-                    }}
-                    onFocus={(e) => {
-                      setFocusObj((prev) => ({ ...prev, CpassWFocus: true }));
-                      matchWPassword(e);
-                    }}
-                    onBlur={(e) => {
-                      if (e.target.value === "") {
-                        setFocusObj((prev) => ({
-                          ...prev,
-                          CpassWFocus: false,
-                        }));
-                      } else {
-                        setFocusObj((prev) => ({ ...prev, CpassWFocus: true }));
-                      }
-
-                      matchWPassword(e);
-                    }}
-                    name="confirmPassword"
-                    id="confirmPassword"
-                    minLength={8}
-                    suppressHydrationWarning
-                    required
-                  />
-                  <span
-                    className={
-                      "absolute top-2 left-[82%] w-[6.5rem] bg-transparent z-10"
-                    }
+                {/* Confirm Password */}
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label
+                    className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
                   >
                     <FontAwesomeIcon
-                      icon={isCPShown ? faEyeSlash : faEye}
-                      className="cursor-pointer"
+                      icon={faLock}
+                      className="text-[10px]"
+                      style={{ color: "#E8001D" }}
+                    />
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={isCPShown ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        matchWPassword(e);
+                      }}
+                      onFocus={(e) => {
+                        e.target.style.borderColor = "#E8001D";
+                        e.target.style.boxShadow =
+                          "0 0 0 2px rgba(232,0,29,0.1)";
+                        setFocusObj((prev) => ({
+                          ...prev,
+                          CpassWFocus: true,
+                        }));
+                        matchWPassword(e);
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor = "#2A2A2A";
+                        e.target.style.boxShadow = "none";
+                        if (e.target.value === "")
+                          setFocusObj((prev) => ({
+                            ...prev,
+                            CpassWFocus: false,
+                          }));
+                        else
+                          setFocusObj((prev) => ({
+                            ...prev,
+                            CpassWFocus: true,
+                          }));
+                        matchWPassword(e);
+                      }}
+                      name="confirmPassword"
+                      id="confirmPassword"
+                      minLength={8}
+                      style={{ ...inputStyle, paddingRight: "2.8rem" }}
+                      placeholder="Repeat your password"
+                      suppressHydrationWarning
+                      required
+                    />
+                    <button
+                      type="button"
                       onClick={() => {
                         setIsCPShown(!isCPShown);
                         document.getElementById("confirmPassword").focus();
                       }}
-                    />
-                  </span>
-                  <label
-                    htmlFor="confirmPassword"
-                    className="labelLine"
-                    style={getStyle(focusObj.CpassWFocus)}
-                  >
-                    Confirm Password
-                  </label>
+                      className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                      style={{ color: "#5A5A5A" }}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.color = "#A0A0A0")
+                      }
+                      onMouseOut={(e) =>
+                        (e.currentTarget.style.color = "#5A5A5A")
+                      }
+                    >
+                      <FontAwesomeIcon
+                        icon={isCPShown ? faEyeSlash : faEye}
+                        className="text-sm"
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <p className="text-sm my-2 text-textPrimary">
-                Already have an account ?{" "}
-                <Link href="/login" className="text-textSecondary underline">
-                  LogIn
-                </Link>
-              </p>
-
+              {/* Submit */}
               <button
-                  className="signup-submit w-fit px-10 py-2 rounded-lg text-sm 
-                      bg-gradient-to-r from-purple-500 to-indigo-500 
-                      text-white font-medium 
-                      hover:scale-105 active:scale-95 
-                      shadow-lg shadow-purple-800/20 transition-all text-center"
                 type="submit"
                 id="signup-btn"
                 suppressHydrationWarning
+                className="w-full py-3 rounded-md font-semibold text-white text-sm transition-all mt-1"
+                style={{
+                  background: "linear-gradient(135deg, #E8001D, #FF4444)",
+                  fontFamily: "'Inter', sans-serif",
+                  boxShadow: "0 4px 16px rgba(232,0,29,0.3)",
+                  cursor: "pointer",
+                }}
               >
-                Join
+                Create Account
               </button>
             </form>
+
+            {/* Login link */}
+            <p className="text-sm text-center" style={{ color: "#5A5A5A" }}>
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="font-medium transition-colors"
+                style={{ color: "#E8001D" }}
+                onMouseOver={(e) => (e.currentTarget.style.color = "#FF4444")}
+                onMouseOut={(e) => (e.currentTarget.style.color = "#E8001D")}
+              >
+                Sign In
+              </Link>
+            </p>
           </div>
-          <Footer />
-        </>
-      )}
+
+          {/* Features hint */}
+          <div className="mt-6 flex flex-wrap gap-4 justify-center">
+            {["AI-powered matching", "Free forever", "Real-time chat"].map(
+              (f) => (
+                <span
+                  key={f}
+                  className="flex items-center gap-1.5 text-xs"
+                  style={{ color: "#5A5A5A" }}
+                >
+                  <FontAwesomeIcon
+                    icon={faBolt}
+                    className="text-[9px]"
+                    style={{ color: "#E8001D" }}
+                  />
+                  {f}
+                </span>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+      <Footer />
     </>
   );
 }

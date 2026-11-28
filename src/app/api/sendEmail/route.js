@@ -1,0 +1,74 @@
+import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
+
+export const POST = async (request) => {
+  try {
+    const { to, toName, subject, body, fromName } = await request.json();
+
+    if (!to || !subject || !body) {
+      return NextResponse.json({ error: "Missing required fields: to, subject, body" }, { status: 400 });
+    }
+
+    const emailUser = process.env.EMAIL_USER;
+    const emailPass = process.env.EMAIL_PASS;
+    const emailHost = process.env.EMAIL_HOST || "smtp.gmail.com";
+
+    if (!emailUser || !emailPass) {
+      return NextResponse.json(
+        { error: "Email service not configured. Please set EMAIL_USER, EMAIL_PASS in environment variables." },
+        { status: 503 }
+      );
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: emailHost,
+      port: 587,
+      secure: false,
+      auth: { user: emailUser, pass: emailPass },
+    });
+
+    const htmlBody = body
+      .split("\n")
+      .map((line) => `<p style="margin:0 0 8px;color:#e0e0e0;font-family:Inter,sans-serif;font-size:15px;line-height:1.6">${line || "&nbsp;"}</p>`)
+      .join("");
+
+    const mailOptions = {
+      from: `"${fromName || "MicroLand Team Builder"}" <${emailUser}>`,
+      to: to,
+      subject: subject,
+      text: body,
+      html: `
+        <div style="background:#0A0A0A;padding:40px 20px;font-family:Inter,sans-serif">
+          <div style="max-width:580px;margin:0 auto;background:#111111;border:1px solid #2A2A2A;border-radius:8px;overflow:hidden">
+            <div style="background:linear-gradient(135deg,#E8001D,#FF4444);padding:20px 32px">
+              <h1 style="margin:0;color:#fff;font-size:20px;font-weight:700;font-family:'Space Grotesk',sans-serif">
+                Huddle <span style="font-size:12px;color:rgba(255,255,255,0.8);font-weight:400">by MicroLand</span>
+              </h1>
+              <p style="margin:4px 0 0;color:rgba(255,255,255,0.8);font-size:13px">
+                Team Collaboration Invite
+              </p>
+            </div>
+            <div style="padding:32px">
+              ${htmlBody}
+            </div>
+            <div style="padding:20px 32px;border-top:1px solid #2A2A2A;text-align:center">
+              <p style="margin:0;color:#5A5A5A;font-size:12px">
+                Sent via MicroLand Team Builder — Microland Hackathon Challenge
+              </p>
+            </div>
+          </div>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+
+    return NextResponse.json({ success: true, message: "Email sent successfully" }, { status: 200 });
+  } catch (error) {
+    console.error("sendEmail error:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to send email" },
+      { status: 500 }
+    );
+  }
+};

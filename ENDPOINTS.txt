@@ -1,0 +1,670 @@
+================================================================================
+                    HUDDLE BY MICROLAND — API ENDPOINTS REFERENCE
+================================================================================
+Base URL: http://localhost:3000
+Project: Huddle by MicroLand (AI-Powered Team Builder & Skill Matching)
+================================================================================
+
+TABLE OF CONTENTS:
+--------------------------------------------------------------------------------
+1. AI & Team Formation Endpoints
+   1.1  POST   /api/ai/generatePlan
+   1.2  POST   /api/sendEmail
+   1.3  POST   /api/teamMates
+   1.4  POST   /api/createTeam
+   1.5  GET    /api/createTeam
+
+2. Team & Workspace Management Endpoints
+   2.1  PATCH  /api/createTeam
+   2.2  DELETE /api/createTeam
+   2.3  GET    /api/viewTeam
+   2.4  GET    /api/profile/myTeams
+   2.5  POST   /api/profile/myTeams
+   2.6  PATCH  /api/profile/myTeams
+   2.7  POST   /api/updateSkills
+
+3. Authentication & Profile Endpoints
+   3.1  POST   /api/auth/[...nextauth]
+   3.2  POST   /api/signup
+   3.3  POST   /api/forgot_password
+   3.4  POST   /api/reset_password
+   3.5  GET    /api/profile
+   3.6  POST   /api/profile
+   3.7  GET    /api/viewProfile
+
+4. Media & Attachments
+   4.1  POST   /api/getAttachmentUrl
+
+5. Admin & Analytics Endpoints
+   5.1  GET    /api/admin/admin_data
+   5.2  GET    /api/admin/users_growth
+
+6. Real-Time Socket.IO Events (server.mjs)
+
+
+================================================================================
+1. AI & TEAM FORMATION ENDPOINTS
+================================================================================
+
+1.1 POST /api/ai/generatePlan
+--------------------------------------------------------------------------------
+Description:
+  Generates an AI-powered project architecture plan, role requirements, and
+  suggested skill tags using Google Gemini AI based on user project input.
+
+Headers:
+  Content-Type: application/json
+
+Expected Request Body:
+  {
+    "projectName": string (required),     // e.g. "HealthTrack AI"
+    "description": string (required),     // e.g. "Automated patient telemetry system"
+    "techStack": string[] | string,       // e.g. ["React", "Python", "MongoDB", "Docker"]
+    "teamSize": number,                   // e.g. 4
+    "timeline": string,                   // e.g. "2 Weeks"
+    "hackathonName": string               // e.g. "Microland Hackathon"
+  }
+
+Working:
+  - Validates required fields (projectName, description).
+  - Retrieves Google Gemini API key from environment variables (NEXT_PUBLIC_GEMINI_API_KEY).
+  - Prompts the `gemini-2.5-flash-lite` model with a structured project manager persona.
+  - Formats output into a markdown implementation plan, an array of recommended roles,
+    and recommended skill tags.
+
+Expected Response (200 OK):
+  {
+    "plan": "## Project: HealthTrack AI\n\n### Summary\n...\n### Architecture Overview\n...",
+    "suggestedRoles": ["Frontend Developer", "Backend Developer", "DevOps Engineer"],
+    "suggestedSkills": ["React", "Node.js", "MongoDB", "Docker", "Python"]
+  }
+
+Error Responses:
+  400 Bad Request: { "error": "Missing required fields" }
+  500 Internal Server Error: { "error": "<details>" }
+
+
+1.2 POST /api/sendEmail
+--------------------------------------------------------------------------------
+Description:
+  Sends an automated collaboration invite email to a potential teammate using
+  nodemailer with a branded Huddle by MicroLand HTML email template.
+
+Headers:
+  Content-Type: application/json
+
+Expected Request Body:
+  {
+    "to": string (required),              // Recipient email address
+    "toName": string,                     // Recipient name
+    "subject": string (required),         // Email subject line
+    "body": string (required),            // Plain text email content (paragraphs)
+    "fromName": string                    // Sender name
+  }
+
+Working:
+  - Validates `to`, `subject`, and `body`.
+  - Configures an SMTP transporter using EMAIL_USER, EMAIL_PASS, and EMAIL_HOST.
+  - Converts plaintext message paragraphs into a styled HTML card format.
+  - Sends the email message to the recipient.
+
+Expected Response (200 OK):
+  {
+    "success": true,
+    "message": "Email sent successfully"
+  }
+
+Error Responses:
+  400 Bad Request: { "error": "Missing required fields: to, subject, body" }
+  503 Service Unavailable: { "error": "Email service not configured..." }
+  500 Internal Server Error: { "error": "<details>" }
+
+
+1.3 POST /api/teamMates
+--------------------------------------------------------------------------------
+Description:
+  Fetches prospective teammates registered on the platform for skill matching.
+
+Headers:
+  Content-Type: application/json
+
+Expected Request Body:
+  {
+    "id": string                          // Logged-in user's ID to exclude from results
+  }
+
+Working:
+  - Connects to MongoDB and queries `User.find({ _id: { $ne: id } })`.
+  - Excludes the current user so they don't see themselves as a prospective teammate.
+  - Seamless fallback: If the database is offline or empty, returns high-quality
+    mock developer profiles (Frontend, Backend, AI/ML, DevOps, UI/UX, Mobile)
+    so users can test searching and filtering immediately.
+
+Expected Response (200 OK):
+  {
+    "users": [
+      {
+        "_id": "65f1a2b3c4d5e6f7a8b9c011",
+        "name": "Sarah Chen",
+        "email": "sarah.chen@example.com",
+        "country": "Singapore",
+        "githubID": "sarahchen-dev",
+        "bio": "Senior Frontend Engineer specializing in Next.js, React 19...",
+        "skills": ["React", "Next.js", "TypeScript", "Tailwind CSS"],
+        "createdAt": "2024-01-15T08:00:00.000Z"
+      },
+      ...
+    ]
+  }
+
+
+1.4 POST /api/createTeam
+--------------------------------------------------------------------------------
+Description:
+  Registers a newly created team into the system.
+
+Headers:
+  Content-Type: application/json
+
+Expected Request Body:
+  {
+    "name": string (required),            // Team name
+    "hackathonName": string (required),   // Hackathon name
+    "email": string (required),           // Team contact email
+    "description": string (required),     // Project description
+    "members": [                          // Initial members array (creator)
+      { "name": string, "id": string }
+    ],
+    "admin": string (required),           // User ID of the creator
+    "skills": string[] (required),        // Required skill tags
+    "links": [                            // Project links (e.g. GitHub)
+      { "name": "Github Link", "link": "https://github.com/..." }
+    ]
+  }
+
+Working:
+  - Sanitizes and de-duplicates skills array.
+  - Inserts new document into MongoDB `Team` collection.
+  - Updates the creator user document by appending the new team's ID to `user.teams`.
+  - Fallback: Returns 201 Created in demo mode if the database is offline.
+
+Expected Response (201 Created):
+  "Team created successfully!"
+
+
+1.5 GET /api/createTeam
+--------------------------------------------------------------------------------
+Description:
+  Retrieves public hackathon teams that the requesting user is NOT already part of.
+
+Query Parameters:
+  ?id=<userId>                            // Current user ID
+
+Working:
+  - Queries `Team.find({ "members.id": { $ne: id } })`.
+  - Returns array of open teams for discovery.
+  - Fallback: Returns mock hackathon teams if the database is offline.
+
+Expected Response (200 OK):
+  {
+    "teams": [
+      {
+        "_id": "65f1a2b3c4d5e6f7a8b9c021",
+        "name": "CloudShield AI",
+        "hackathonName": "Microland Hackathon",
+        "description": "Automated cloud security audit & compliance agent...",
+        "email": "security@cloudshield.dev",
+        "members": [{ "name": "Alex", "id": "..." }],
+        "admin": "...",
+        "skills": ["Python", "FastAPI", "Docker", "AWS"],
+        "links": [{ "name": "Github Link", "link": "https://github.com/..." }]
+      }
+    ]
+  }
+
+
+================================================================================
+2. TEAM & WORKSPACE MANAGEMENT ENDPOINTS
+================================================================================
+
+2.1 PATCH /api/createTeam
+--------------------------------------------------------------------------------
+Description:
+  Updates existing team details (name, hackathon name, contact email, description).
+
+Expected Request Body:
+  {
+    "teamId": string,
+    "name": string,
+    "hackathonName": string,
+    "email": string,
+    "description": string
+  }
+
+Working:
+  - Executes `Team.findByIdAndUpdate(teamId, ...)`.
+  - Updates fields in MongoDB.
+
+Expected Response (200 OK):
+  "Team updated successfully!"
+
+
+2.2 DELETE /api/createTeam
+--------------------------------------------------------------------------------
+Description:
+  Permanently deletes a team and all its dependencies.
+
+Expected Request Body:
+  {
+    "teamId": string
+  }
+
+Working:
+  - Finds team to extract member IDs.
+  - Removes team ID from all member `user.teams` arrays via `User.updateMany`.
+  - Deletes all pending join requests (`Request`) associated with the team.
+  - Deletes all unread notifications (`Unread`) associated with the team.
+  - Deletes the `Team` document from MongoDB.
+
+Expected Response (200 OK):
+  "Team deleted successfully!"
+
+
+2.3 GET /api/viewTeam
+--------------------------------------------------------------------------------
+Description:
+  Fetches full team profile and public details by team ID.
+
+Query Parameters:
+  ?id=<teamId>
+
+Working:
+  - Queries `Team.findById(id)`.
+
+Expected Response (200 OK):
+  Full Team document (name, members, description, skills, links, etc.)
+
+
+2.4 GET /api/profile/myTeams
+--------------------------------------------------------------------------------
+Description:
+  Fetches all teams the logged-in user is a member of.
+
+Query Parameters:
+  ?id=<userId>
+
+Working:
+  - Queries `Team.find({ "members.id": id })`.
+  - Fallback: Returns demo teams if database is offline.
+
+Expected Response (200 OK):
+  Array of Team objects.
+
+
+2.5 POST /api/profile/myTeams
+--------------------------------------------------------------------------------
+Description:
+  Fetches single team workspace data with populated member details for chat rooms.
+
+Expected Request Body:
+  {
+    "id": string                          // Team ID
+  }
+
+Working:
+  - Queries `Team.findById(id).populate("members.id")`.
+
+Expected Response (200 OK):
+  Full Team document with populated user profiles.
+
+
+2.6 PATCH /api/profile/myTeams
+--------------------------------------------------------------------------------
+Description:
+  Handles a member leaving a team.
+
+Expected Request Body:
+  {
+    "myId": string,                       // User ID leaving
+    "teamId": string,                     // Team ID
+    "adminId": string                     // Current admin user ID
+  }
+
+Working:
+  - Removes team from `User.teams`.
+  - If leaving user is the admin:
+    - If other members remain, promotes the next member to admin.
+    - If no members remain, deletes the team and cleans up all user references.
+  - If leaving user is a regular member, removes member from `team.members`.
+  - Clears unread notifications for that user.
+
+Expected Response (200 OK):
+  "Left Team successfully!"
+
+
+2.7 POST /api/updateSkills
+--------------------------------------------------------------------------------
+Description:
+  Updates the skill list requirements of an existing team.
+
+Expected Request Body:
+  {
+    "teamId": string,
+    "skills": string[]
+  }
+
+Working:
+  - Sanitizes skill strings.
+  - Updates `team.skills` in MongoDB.
+
+Expected Response (200 OK):
+  "Skills updated successfully!"
+
+
+================================================================================
+3. AUTHENTICATION & PROFILE ENDPOINTS
+================================================================================
+
+3.1 POST /api/auth/[...nextauth]
+--------------------------------------------------------------------------------
+Description:
+  NextAuth session management and authentication endpoint.
+  Supports Credentials, Google OAuth, Facebook Login, and Instant Demo Mode.
+
+Expected Credentials Body:
+  {
+    "email": string,
+    "password": string,
+    "provider": "credentials" | "demo" | "facebook"
+  }
+
+Working:
+  - Demo Bypass: If email is "demo@microland.com" or provider is "demo",
+    immediately returns authenticated test user (Alex Rivera) without database.
+  - Standard Credentials: Finds user by email in MongoDB and compares
+    password hash using `bcryptjs`.
+  - Sets signed JWT session cookie.
+
+Expected Response (200 OK):
+  NextAuth session token cookie & user session object.
+
+
+3.2 POST /api/signup
+--------------------------------------------------------------------------------
+Description:
+  Creates a new user account.
+
+Expected Request Body:
+  {
+    "name": string (required),            // Max 60 chars
+    "email": string (required),           // Unique email
+    "password": string (required),        // Min 8 chars
+    "country": string (required),
+    "githubID": string (required),
+    "bio": string (required),             // Max 100 chars
+    "skills": string[] (required)         // Minimum 5 skills required
+  }
+
+Working:
+  - Validates skill count >= 5.
+  - Hashes password with bcryptjs salt before saving.
+  - Inserts into MongoDB `User` collection.
+
+Expected Response (201 Created):
+  "Signed Up Successfully!"
+
+
+3.3 POST /api/forgot_password
+--------------------------------------------------------------------------------
+Description:
+  Sends a password recovery link to the user's registered email address.
+
+Expected Request Body:
+  {
+    "email": string (required)
+  }
+
+Working:
+  - Checks if user exists in MongoDB.
+  - Sends a secure password reset email with recovery link.
+
+Expected Response (200 OK):
+  "Email sent successfully!"
+
+
+3.4 POST /api/reset_password
+--------------------------------------------------------------------------------
+Description:
+  Sets a new password for the account via reset link.
+
+Expected Request Body:
+  {
+    "id": string (required),              // User ID
+    "password": string (required)         // New password (min 8 chars)
+  }
+
+Working:
+  - Finds user by ID in MongoDB.
+  - Re-hashes and saves the new password.
+
+Expected Response (200 OK):
+  "Password changed successfully!"
+
+
+3.5 GET /api/profile
+--------------------------------------------------------------------------------
+Description:
+  Fetches full profile information for the currently authenticated user.
+
+Headers:
+  Cookie: next-auth.session-token
+
+Working:
+  - Decodes user token from session.
+  - Queries MongoDB for user document.
+
+Expected Response (200 OK):
+  User profile object (name, email, country, githubID, bio, skills, teams).
+
+
+3.6 POST /api/profile
+--------------------------------------------------------------------------------
+Description:
+  Updates the logged-in user's profile details.
+
+Expected Request Body:
+  {
+    "id": string,
+    "name": string,
+    "email": string,
+    "country": string,
+    "githubID": string,
+    "bio": string,
+    "skills": string[]
+  }
+
+Working:
+  - Validates GitHub username format.
+  - Updates user in MongoDB via `User.findByIdAndUpdate()`.
+  - Returns updated user payload.
+
+Expected Response (200 OK):
+  {
+    "user": { ...updatedUserDetails }
+  }
+
+
+3.7 GET /api/viewProfile
+--------------------------------------------------------------------------------
+Description:
+  Fetches public profile view of any teammate.
+
+Query Parameters:
+  ?id=<userId>
+
+Expected Response (200 OK):
+  User document (excluding password hash).
+
+
+================================================================================
+4. MEDIA & FILE ATTACHMENTS
+================================================================================
+
+4.1 POST /api/getAttachmentUrl
+--------------------------------------------------------------------------------
+Description:
+  Uploads chat attachments (images, PDFs, documents) to Convex Cloud storage.
+
+Headers:
+  Content-Type: multipart/form-data
+
+Expected Form Data:
+  file: Binary (file buffer)
+  fileName: string (original file name)
+
+Working:
+  - Calls Convex client mutation `api.fileControls.generateuploadUrl`.
+  - Posts file to generated Convex upload URL.
+  - Queries `api.fileControls.getFileUrl` to obtain permanent download URL.
+
+Expected Response (200 OK):
+  {
+    "message": "file.pdf sent!",
+    "url": "https://...convex.cloud/api/storage/...",
+    "public_id": "<storageId>"
+  }
+
+
+================================================================================
+5. ADMIN & ANALYTICS ENDPOINTS
+================================================================================
+
+5.1 GET /api/admin/admin_data
+--------------------------------------------------------------------------------
+Description:
+  Fetches aggregated metrics for the admin dashboard (total users, total teams,
+  messages sent, recent activity).
+
+Expected Response (200 OK):
+  {
+    "usersCount": number,
+    "teamsCount": number,
+    "messagesCount": number,
+    "recents": [ ... ]
+  }
+
+
+5.2 GET /api/admin/users_growth
+--------------------------------------------------------------------------------
+Description:
+  Fetches monthly user registration growth data for admin charts.
+
+Expected Response (200 OK):
+  {
+    "growth": [ { "month": "Jan", "users": 45 }, ... ]
+  }
+
+
+================================================================================
+6. REAL-TIME SOCKET.IO EVENTS (server.mjs)
+================================================================================
+
+Event: "visit"
+  Direction: Client -> Server
+  Payload: userId (string)
+  Purpose: Registers user socket in onlineUsers map for live alerts.
+
+Event: "message"
+  Direction: Client -> Server
+  Payload: {
+    clientId: string,
+    roomId: string,
+    message: string,
+    senderId: string,
+    senderName: string,
+    sentOn: string,
+    fileName?: string,
+    url?: string,
+    public_id?: string
+  }
+  Purpose: Appends message to Team.messages in MongoDB, emits "message" to
+           all users in room, and creates Unread notifications for offline members.
+
+Event: "get_notifs"
+  Direction: Client -> Server
+  Payload: { userId: string }
+  Purpose: Emits "get_notifs" back to client with array of unread team messages.
+
+Event: "read_msg"
+  Direction: Client -> Server
+  Payload: { userId: string, roomId: string }
+  Purpose: Deletes unread notifications for specified team room.
+
+Event: "remove-msg"
+  Direction: Client -> Server
+  Payload: { roomId: string, messageId: string }
+  Purpose: Deletes a message from Team.messages and broadcasts updated list.
+
+Event: "get_join_alerts"
+  Direction: Client -> Server
+  Payload: { userId: string }
+  Purpose: Emits "get_alerts" with all pending join requests/invitations for user.
+
+Event: "invite"
+  Direction: Client -> Server
+  Payload: {
+    senderName: string,
+    senderId: string,
+    teamName: string,
+    teamId: string,
+    recieverName: string,
+    recieverId: string,
+    email: string
+  }
+  Purpose: Creates an invitation in Request collection, triggers Socket alert,
+           and sends an invitation email via nodemailer.
+
+Event: "apply-to-join"
+  Direction: Client -> Server
+  Payload: {
+    teamName: string,
+    teamId: string,
+    recieverId: string,
+    teamEmail: string,
+    myId: string,
+    myName: string
+  }
+  Purpose: Submits join application to team admin, notifies via Socket,
+           and sends email alert.
+
+Event: "accept-alert"
+  Direction: Client -> Server
+  Payload: {
+    message: string,
+    senderName: string,
+    senderId: string,
+    teamId: string,
+    recieverName: string,
+    recieverId: string,
+    reqId: string
+  }
+  Purpose: Adds accepted user into team.members and user.teams, deletes request.
+
+Event: "reject-alert"
+  Direction: Client -> Server
+  Payload: { reqId: string, myId: string }
+  Purpose: Deletes request document and updates alerts.
+
+Event: "set_link"
+  Direction: Client -> Server
+  Payload: { teamId: string, linkName: string, link: string }
+  Purpose: Adds a shared repository or Figma link to team dashboard.
+
+Event: "set_member"
+  Direction: Client -> Server
+  Payload: { teamId: string, memberName: string, memberId: string }
+  Purpose: Removes a member from team and updates user document.
+
+================================================================================
+                    END OF API ENDPOINTS SPECIFICATION
+================================================================================

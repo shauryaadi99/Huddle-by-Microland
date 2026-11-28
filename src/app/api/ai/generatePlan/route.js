@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { callGroqChat } from "@/lib/groqClient";
 
 export const POST = async (request) => {
   try {
@@ -9,14 +9,6 @@ export const POST = async (request) => {
     if (!projectName || !description) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
-
-    const gemini_apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-    if (!gemini_apiKey) {
-      return NextResponse.json({ error: "Gemini API key not configured" }, { status: 500 });
-    }
-
-    const genAI = new GoogleGenerativeAI(gemini_apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
 
     const techStackStr = Array.isArray(techStack) ? techStack.join(", ") : techStack || "Not specified";
 
@@ -38,8 +30,11 @@ Respond ONLY with valid JSON in this exact format (no markdown, no code blocks, 
   "suggestedSkills": ["React", "Node.js", "MongoDB", "Docker"]
 }`;
 
-    const result = await model.generateContent(prompt);
-    const responseText = result.response.text();
+    const responseText = await callGroqChat({
+      messages: [{ role: "user", content: prompt }],
+      model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+      temperature: 0.3,
+    });
 
     // Strip markdown code blocks if present
     const cleaned = responseText

@@ -59,6 +59,8 @@ export default function EmailModal({ isOpen, onClose, teammate, currentUser, tea
           subject,
           body,
           fromName: currentUser?.name || "MicroLand Team Builder",
+          teamId: teamContext?.teamId,
+          joinUrl: teamContext?.joinUrl,
         }),
       });
       const data = await res.json();

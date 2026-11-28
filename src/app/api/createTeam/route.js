@@ -42,24 +42,19 @@ export const POST = async (request) => {
   try {
     const teamCreated = await Team.create(tm);
     if (!teamCreated) {
-      return new NextResponse("Something went wrong!", {
+      return new NextResponse("Failed to create team!", {
         status: 500,
       });
     }
-    const userExists = await User.findById(admin);
-    if (!userExists) {
-      return new NextResponse("Something went wrong!", {
-        status: 500,
-      });
-    }
-    let currTeams = [...userExists.teams];
-    currTeams.push(`${teamCreated._id}`);
-    userExists.teams = currTeams;
-    const resp = await userExists.save();
 
-    if (!resp) {
-      throw new Error("Something went wrong!");
+    if (admin) {
+      const userExists = await User.findById(admin).catch(() => null);
+      if (userExists) {
+        userExists.teams.push(`${teamCreated._id}`);
+        await userExists.save();
+      }
     }
+
     return new NextResponse("Team created successfully!", { status: 201 });
   } catch (error) {
     // If DB is offline, return success so demo user can test end-to-end flow!

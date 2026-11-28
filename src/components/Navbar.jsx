@@ -25,6 +25,7 @@ import { useCreds } from "@/hooks/useCreds";
 import { socket } from "@/lib/socket";
 import useChat from "@/hooks/useChat";
 import { signOut } from "next-auth/react";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const UserNav = ({ menuItems, opened }) => {
   return (
@@ -33,7 +34,7 @@ const UserNav = ({ menuItems, opened }) => {
         <Link
           key={index}
           href={item.href}
-          className="text-[#A0A0A0] text-[0.9rem] hover:text-[#E8001D] flex gap-3 items-center px-2 py-2 rounded transition-colors duration-150"
+          className="text-[var(--text-secondary)] text-[0.9rem] hover:text-[#E8001D] flex gap-3 items-center px-2 py-2 rounded transition-colors duration-150"
         >
           <FontAwesomeIcon
             icon={item.icon}
@@ -93,20 +94,20 @@ export default function Navbar() {
     <>
       <nav
         className={`navbar w-screen flex gap-2 flex-wrap justify-between items-center transition-all duration-300 ${
-          scrolled ? "shadow-lg shadow-black/50" : ""
+          scrolled ? "shadow-lg shadow-black/20" : ""
         }`}
-        style={{ backgroundColor: "#0A0A0A", borderBottom: "2px solid #E8001D" }}
+        style={{ backgroundColor: "var(--bg-primary)", borderBottom: "2px solid #E8001D" }}
       >
         {/* Brand */}
         <Link href="/" className="flex flex-col group select-none">
           <span
-            className="text-2xl font-bold tracking-tight text-white group-hover:text-[#E8001D] transition-colors duration-200 leading-none"
+            className="text-2xl font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[#E8001D] transition-colors duration-200 leading-none"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
             Huddle<span className="text-[#E8001D]">.</span>
           </span>
           <span
-            className="text-[10px] tracking-widest uppercase font-semibold text-[#888888] group-hover:text-white transition-colors duration-200 mt-1"
+            className="text-[10px] tracking-widest uppercase font-semibold text-[var(--text-muted)] group-hover:text-[#E8001D] transition-colors duration-200 mt-1"
             style={{ fontFamily: "'Inter', sans-serif", letterSpacing: "0.15em" }}
           >
             by <span className="text-[#E8001D]">MicroLand</span>
@@ -116,9 +117,11 @@ export default function Navbar() {
         {/* Right side */}
         {!user ? (
           <div className="flex items-center gap-3">
+            {/* Theme Toggle Button to the left of Sign In */}
+            <ThemeToggle />
             <Link
               href="/login"
-              className="text-[#A0A0A0] hover:text-white text-sm font-medium transition-colors px-3 py-2"
+              className="text-[var(--text-secondary)] hover:text-[#E8001D] text-sm font-medium transition-colors px-3 py-2"
             >
               Sign In
             </Link>
@@ -138,16 +141,18 @@ export default function Navbar() {
 
             {/* User icon buttons */}
             <div className="flex items-center gap-2">
+              <ThemeToggle />
+
               {/* Logout */}
               <button
                 onClick={handleLogOut}
-                className="relative text-[#A0A0A0] hover:text-[#E8001D] p-2 rounded transition-colors"
+                className="relative text-[var(--text-secondary)] hover:text-[#E8001D] p-2 rounded transition-colors"
                 onMouseOver={() => setOver(true)}
                 onMouseOut={() => setOver(false)}
                 title="Logout"
               >
                 <FontAwesomeIcon icon={faRightFromBracket} className="text-xl" />
-                <span className={`absolute -bottom-7 right-0 bg-[#1A1A1A] border border-[#2A2A2A] text-white px-2 py-0.5 text-xs rounded whitespace-nowrap ${over ? "visible" : "hidden"}`}>
+                <span className={`absolute -bottom-7 right-0 bg-[var(--bg-elevated)] border border-[var(--border-color)] text-[var(--text-primary)] px-2 py-0.5 text-xs rounded whitespace-nowrap ${over ? "visible" : "hidden"}`}>
                   Logout
                 </span>
               </button>
@@ -156,7 +161,7 @@ export default function Navbar() {
                 <Link
                   key={i}
                   href={m.href}
-                  className={`relative text-[#A0A0A0] hover:text-[#E8001D] p-2 rounded transition-colors ${m.name === "Notifications" ? "w-10" : ""}`}
+                  className={`relative text-[var(--text-secondary)] hover:text-[#E8001D] p-2 rounded transition-colors ${m.name === "Notifications" ? "w-10" : ""}`}
                   onMouseOver={() => setHoverIndex(i)}
                   onMouseOut={() => setHoverIndex(null)}
                   title={m.name}
@@ -181,7 +186,7 @@ export default function Navbar() {
 
             {/* Hamburger (mobile) */}
             <button
-              className="text-[#A0A0A0] text-xl border border-[#2A2A2A] p-1.5 rounded cursor-pointer max-[1023.9px]:flex min-[1024px]:hidden hover:border-[#E8001D] hover:text-[#E8001D] transition-colors"
+              className="text-[var(--text-secondary)] text-xl border border-[var(--border-color)] p-1.5 rounded cursor-pointer max-[1023.9px]:flex min-[1024px]:hidden hover:border-[#E8001D] hover:text-[#E8001D] transition-colors"
               onClick={() => setOpened(!opened)}
               aria-label="Toggle menu"
             >

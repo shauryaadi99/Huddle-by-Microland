@@ -84,7 +84,7 @@ export default function Home() {
       {/* HOW IT WORKS */}
       <section
         className="py-24 relative"
-        style={{ backgroundColor: "#0A0A0A" }}
+        style={{ backgroundColor: "var(--bg-primary)" }}
       >
         <div
           className="absolute inset-0 opacity-[0.015]"
@@ -103,7 +103,7 @@ export default function Home() {
                 How It Works
               </span>
               <h2
-                className="text-4xl md:text-5xl font-bold text-white mt-3"
+                className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] mt-3"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 Three Steps to Your Dream Team
@@ -115,14 +115,14 @@ export default function Home() {
             {/* Connector line (desktop) */}
             <div
               className="hidden md:block absolute top-10 left-[calc(16.67%+1rem)] right-[calc(16.67%+1rem)] h-px"
-              style={{ backgroundColor: "#2A2A2A" }}
+              style={{ backgroundColor: "var(--border-color)" }}
             />
 
             {steps.map((step, i) => (
               <FadeIn key={step.num} delay={i * 0.15}>
                 <div
-                  className="relative flex flex-col gap-4 p-8 rounded-md h-full"
-                  style={{ backgroundColor: "#111111", border: "1px solid #2A2A2A" }}
+                  className="relative flex flex-col gap-4 p-8 rounded-md h-full shadow-sm"
+                  style={{ backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-color)" }}
                 >
                   <span
                     className="text-4xl font-bold"
@@ -131,21 +131,21 @@ export default function Home() {
                     {step.num}
                   </span>
                   <h3
-                    className="text-lg font-semibold text-white"
+                    className="text-lg font-semibold text-[var(--text-primary)]"
                     style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                   >
                     {step.title}
                   </h3>
                   <p
                     className="text-sm leading-relaxed"
-                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                    style={{ color: "var(--text-secondary)", fontFamily: "'Inter', sans-serif" }}
                   >
                     {step.desc}
                   </p>
                   {i < steps.length - 1 && (
                     <FontAwesomeIcon
                       icon={faChevronRight}
-                      className="hidden md:block absolute -right-4 top-10 text-[#2A2A2A] z-10"
+                      className="hidden md:block absolute -right-4 top-10 text-[var(--border-color)] z-10"
                     />
                   )}
                 </div>
@@ -159,7 +159,7 @@ export default function Home() {
       <section
         className="py-24"
         id="features"
-        style={{ backgroundColor: "#0A0A0A", borderTop: "1px solid #2A2A2A" }}
+        style={{ backgroundColor: "var(--bg-primary)", borderTop: "1px solid var(--border-color)" }}
       >
         <div className="max-w-6xl mx-auto px-6">
           <FadeIn>
@@ -171,14 +171,14 @@ export default function Home() {
                 Platform Features
               </span>
               <h2
-                className="text-4xl md:text-5xl font-bold text-white mt-3"
+                className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] mt-3"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 Everything You Need to Win
               </h2>
               <p
                 className="text-lg mt-4 max-w-2xl mx-auto"
-                style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                style={{ color: "var(--text-secondary)", fontFamily: "'Inter', sans-serif" }}
               >
                 From AI-generated plans to real-time collaboration — the full toolkit for hackathon success.
               </p>
@@ -189,10 +189,10 @@ export default function Home() {
             {featureCards.map((card, i) => (
               <FadeIn key={card.title} delay={i * 0.1}>
                 <div
-                  className="p-8 rounded-md h-full transition-all duration-300 group cursor-default"
+                  className="p-8 rounded-md h-full transition-all duration-300 group cursor-default shadow-sm"
                   style={{
-                    backgroundColor: "#111111",
-                    border: "1px solid #2A2A2A",
+                    backgroundColor: "var(--bg-secondary)",
+                    border: "1px solid var(--border-color)",
                     borderLeft: `3px solid ${card.color}`,
                   }}
                   onMouseOver={(e) => {
@@ -200,7 +200,7 @@ export default function Home() {
                     e.currentTarget.style.boxShadow = `0 0 24px ${card.color}11`;
                   }}
                   onMouseOut={(e) => {
-                    e.currentTarget.style.borderColor = "#2A2A2A";
+                    e.currentTarget.style.borderColor = "var(--border-color)";
                     e.currentTarget.style.borderLeftColor = card.color;
                     e.currentTarget.style.boxShadow = "none";
                   }}
@@ -215,14 +215,14 @@ export default function Home() {
                     />
                   </div>
                   <h3
-                    className="text-lg font-semibold text-white mb-3"
+                    className="text-lg font-semibold text-[var(--text-primary)] mb-3"
                     style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                   >
                     {card.title}
                   </h3>
                   <p
                     className="text-sm leading-relaxed"
-                    style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                    style={{ color: "var(--text-secondary)", fontFamily: "'Inter', sans-serif" }}
                   >
                     {card.desc}
                   </p>
@@ -236,13 +236,13 @@ export default function Home() {
       {/* CTA SECTION */}
       <section
         className="py-24"
-        style={{ backgroundColor: "#0A0A0A", borderTop: "1px solid #2A2A2A" }}
+        style={{ backgroundColor: "var(--bg-primary)", borderTop: "1px solid var(--border-color)" }}
       >
         <div className="max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <div
-              className="p-12 rounded-md relative overflow-hidden"
-              style={{ backgroundColor: "#111111", border: "1px solid #2A2A2A" }}
+              className="p-12 rounded-md relative overflow-hidden shadow-sm"
+              style={{ backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-color)" }}
             >
               {/* bg glow */}
               <div
@@ -259,7 +259,7 @@ export default function Home() {
                 </span>
 
                 <h2
-                  className="text-4xl md:text-5xl font-bold text-white mt-4 mb-4"
+                  className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] mt-4 mb-4"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
                   Your Winning Team is{" "}
@@ -268,7 +268,7 @@ export default function Home() {
 
                 <p
                   className="text-lg mb-8"
-                  style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+                  style={{ color: "var(--text-secondary)", fontFamily: "'Inter', sans-serif" }}
                 >
                   Join builders using Huddle by MicroLand to form better teams, faster.
                 </p>
@@ -289,9 +289,9 @@ export default function Home() {
                   <Link
                     href="/teamMates"
                     className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md font-medium text-sm transition-all duration-200"
-                    style={{ color: "#A0A0A0", border: "1px solid #2A2A2A", fontFamily: "'Inter', sans-serif" }}
-                    onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
-                    onMouseOut={(e) => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
+                    style={{ color: "var(--text-secondary)", border: "1px solid var(--border-color)", fontFamily: "'Inter', sans-serif" }}
+                    onMouseOver={(e) => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#E8001D"; }}
+                    onMouseOut={(e) => { e.currentTarget.style.borderColor = "var(--border-color)"; e.currentTarget.style.color = "var(--text-secondary)"; }}
                   >
                     Find Teammates
                     <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
@@ -303,7 +303,7 @@ export default function Home() {
                     <span
                       key={tag}
                       className="flex items-center gap-1.5 text-xs"
-                      style={{ color: "#5A5A5A", fontFamily: "'Inter', sans-serif" }}
+                      style={{ color: "var(--text-muted)", fontFamily: "'Inter', sans-serif" }}
                     >
                       <FontAwesomeIcon icon={faCheck} className="text-[#00C46A] text-[10px]" />
                       {tag}

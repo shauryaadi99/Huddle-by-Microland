@@ -16,8 +16,8 @@ export default function Footer() {
     <footer
       className="mt-20 w-full overflow-x-hidden z-20"
       style={{
-        backgroundColor: "#0A0A0A",
-        borderTop: "1px solid #2A2A2A",
+        backgroundColor: "var(--bg-primary)",
+        borderTop: "1px solid var(--border-color)",
       }}
     >
       {/* Top red accent bar */}
@@ -29,19 +29,19 @@ export default function Footer() {
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex flex-col group w-fit select-none">
               <span
-                className="text-2xl font-bold tracking-tight text-white group-hover:text-[#E8001D] transition-colors duration-200 leading-none"
+                className="text-2xl font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[#E8001D] transition-colors duration-200 leading-none"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 Huddle<span className="text-[#E8001D]">.</span>
               </span>
               <span
-                className="text-[10px] tracking-widest uppercase font-semibold text-[#888888] mt-1"
+                className="text-[10px] tracking-widest uppercase font-semibold text-[var(--text-muted)] mt-1"
                 style={{ fontFamily: "'Inter', sans-serif", letterSpacing: "0.15em" }}
               >
                 by <span className="text-[#E8001D]">MicroLand</span>
               </span>
             </Link>
-            <p className="text-[#5A5A5A] text-sm leading-relaxed max-w-xs">
+            <p className="text-[var(--text-secondary)] text-sm leading-relaxed max-w-xs">
               AI-powered team formation platform for hackathons. Build smarter teams, ship faster.
             </p>
             <div className="flex gap-3 mt-2">
@@ -49,19 +49,19 @@ export default function Footer() {
                 href="https://github.com/Edasgh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#5A5A5A] hover:text-[#E8001D] transition-colors"
+                className="text-[var(--text-muted)] hover:text-[#E8001D] transition-colors"
               >
                 <FontAwesomeIcon icon={faGithub} className="text-lg" />
               </a>
               <a
                 href="#"
-                className="text-[#5A5A5A] hover:text-[#E8001D] transition-colors"
+                className="text-[var(--text-muted)] hover:text-[#E8001D] transition-colors"
               >
                 <FontAwesomeIcon icon={faLinkedin} className="text-lg" />
               </a>
               <a
                 href="#"
-                className="text-[#5A5A5A] hover:text-[#E8001D] transition-colors"
+                className="text-[var(--text-muted)] hover:text-[#E8001D] transition-colors"
               >
                 <FontAwesomeIcon icon={faTwitter} className="text-lg" />
               </a>
@@ -71,7 +71,7 @@ export default function Footer() {
           {/* Quick Links */}
           <div className="flex flex-col gap-3">
             <h4
-              className="text-white text-sm font-semibold uppercase tracking-wider mb-1"
+              className="text-[var(--text-primary)] text-sm font-semibold uppercase tracking-wider mb-1"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Quick Links
@@ -87,7 +87,7 @@ export default function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-[#5A5A5A] text-sm hover:text-[#E8001D] transition-colors w-fit"
+                className="text-[var(--text-muted)] text-sm hover:text-[#E8001D] transition-colors w-fit"
               >
                 {link.label}
               </Link>
@@ -97,30 +97,30 @@ export default function Footer() {
           {/* Contact / Info */}
           <div className="flex flex-col gap-3">
             <h4
-              className="text-white text-sm font-semibold uppercase tracking-wider mb-1"
+              className="text-[var(--text-primary)] text-sm font-semibold uppercase tracking-wider mb-1"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Platform
             </h4>
-            <div className="flex items-center gap-2 text-[#5A5A5A] text-sm">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)] text-sm">
               <FontAwesomeIcon icon={faBolt} className="text-[#E8001D] text-xs" />
               AI-Powered Architecture Plans
             </div>
-            <div className="flex items-center gap-2 text-[#5A5A5A] text-sm">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)] text-sm">
               <FontAwesomeIcon icon={faBolt} className="text-[#E8001D] text-xs" />
               Smart Skill Matching
             </div>
-            <div className="flex items-center gap-2 text-[#5A5A5A] text-sm">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)] text-sm">
               <FontAwesomeIcon icon={faBolt} className="text-[#E8001D] text-xs" />
               One-Click Email Outreach
             </div>
-            <div className="flex items-center gap-2 text-[#5A5A5A] text-sm">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)] text-sm">
               <FontAwesomeIcon icon={faBolt} className="text-[#E8001D] text-xs" />
               Real-Time Team Chat
             </div>
             <a
               href="mailto:support@microland-team.com"
-              className="flex items-center gap-2 text-[#5A5A5A] text-sm hover:text-[#E8001D] transition-colors mt-2"
+              className="flex items-center gap-2 text-[var(--text-muted)] text-sm hover:text-[#E8001D] transition-colors mt-2"
             >
               <FontAwesomeIcon icon={faEnvelope} className="text-xs" />
               support@microland-team.com

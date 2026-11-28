@@ -49,8 +49,13 @@ const Layout = async ({ children }) => {
 export default async function RootLayout({ children }) {
   await dbConn();
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("huddle-theme");if(t==="light"){document.documentElement.classList.add("light");document.documentElement.setAttribute("data-theme","light");}else{document.documentElement.classList.remove("light");document.documentElement.setAttribute("data-theme","dark");}}catch(e){}})();`,
+          }}
+        />
         <meta name="google-site-verification" content="t-M6n3gcnibq6sTIUyCs_buoYz4KkqLK6HXJeDD5j_0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

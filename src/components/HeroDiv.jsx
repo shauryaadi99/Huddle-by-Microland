@@ -17,7 +17,7 @@ export default function HeroDiv() {
   return (
     <section
       className="relative min-h-[90vh] flex items-center overflow-hidden"
-      style={{ backgroundColor: "#0A0A0A" }}
+      style={{ backgroundColor: "var(--bg-primary)" }}
     >
       {/* Background grid pattern */}
       <div
@@ -65,7 +65,7 @@ export default function HeroDiv() {
           <motion.h1
             variants={item}
             className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight"
-            style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#FFFFFF" }}
+            style={{ fontFamily: "'Space Grotesk', sans-serif", color: "var(--text-primary)" }}
           >
             Build Smarter Teams.{" "}
             <span style={{ color: "#E8001D" }}>Ship Faster.</span>
@@ -75,7 +75,7 @@ export default function HeroDiv() {
           <motion.p
             variants={item}
             className="text-lg md:text-xl leading-relaxed max-w-2xl"
-            style={{ color: "#A0A0A0", fontFamily: "'Inter', sans-serif" }}
+            style={{ color: "var(--text-secondary)", fontFamily: "'Inter', sans-serif" }}
           >
             Describe your project. Get an AI-generated architecture plan. Connect with
             skill-matched teammates and send outreach in one click.
@@ -105,14 +105,14 @@ export default function HeroDiv() {
             </Link>
             <Link
               href="/teams"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md font-medium text-sm transition-all duration-200 hover:bg-white/5"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md font-medium text-sm transition-all duration-200 hover:bg-black/5 dark:hover:bg-white/5"
               style={{
-                color: "#A0A0A0",
-                border: "1px solid #2A2A2A",
+                color: "var(--text-secondary)",
+                border: "1px solid var(--border-color)",
                 fontFamily: "'Inter', sans-serif",
               }}
-              onMouseOver={e => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#FFFFFF"; }}
-              onMouseOut={e => { e.currentTarget.style.borderColor = "#2A2A2A"; e.currentTarget.style.color = "#A0A0A0"; }}
+              onMouseOver={e => { e.currentTarget.style.borderColor = "#E8001D"; e.currentTarget.style.color = "#E8001D"; }}
+              onMouseOut={e => { e.currentTarget.style.borderColor = "var(--border-color)"; e.currentTarget.style.color = "var(--text-secondary)"; }}
             >
               Browse Teams
               <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
@@ -130,7 +130,7 @@ export default function HeroDiv() {
               <span
                 key={text}
                 className="text-xs"
-                style={{ color: "#5A5A5A", fontFamily: "'Inter', sans-serif" }}
+                style={{ color: "var(--text-muted)", fontFamily: "'Inter', sans-serif" }}
               >
                 {text}
               </span>
@@ -153,10 +153,10 @@ export default function HeroDiv() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="flex flex-col items-center gap-1 p-4 rounded-md"
+              className="flex flex-col items-center gap-1 p-4 rounded-md shadow-sm"
               style={{
-                backgroundColor: "#111111",
-                border: "1px solid #2A2A2A",
+                backgroundColor: "var(--bg-secondary)",
+                border: "1px solid var(--border-color)",
               }}
             >
               <span
@@ -167,7 +167,7 @@ export default function HeroDiv() {
               </span>
               <span
                 className="text-xs text-center"
-                style={{ color: "#5A5A5A", fontFamily: "'Inter', sans-serif" }}
+                style={{ color: "var(--text-muted)", fontFamily: "'Inter', sans-serif" }}
               >
                 {stat.label}
               </span>

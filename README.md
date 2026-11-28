@@ -1,110 +1,184 @@
-# Find Your HackathonMates - An app for finding a team when you wish to join hackathons & to find appropriate team members for your hackathon team
-**Introducing `Find Your HackathonMates` - An app for finding a team when you wish to join hackathons & to find appropriate team members for your hackathon team**
+Here is the updated, production-ready **`README.md`** branded as **Huddle by Microland**:
 
+```markdown
+# ⚡ Huddle — by Microland
+### Autonomous Team Builder & Skill-Match Platform with Agentic AI Concierge
+*Built for the Microland Hackathon 2026 • 24 Hours of Coding, Creativity, and Collaboration*
 
-I myself find it challenging to find any team mates whenever I want to join any hackathon.So, I wanted to create myself an app where hackathon participants can create their own team, find another team mate who fulfill the team's skill requirements, chat with members,have all the links related to hackathons inside their team for referrence.
+[![Huddle](https://img.shields.io/badge/Project-Huddle_by_Microland-E11D48?style=for-the-badge)](https://github.com/shauryaadi99/Microland_Hackathon)
+[![Next.js](https://img.shields.io/badge/Next.js-15.1-black?logo=next.js)](https://nextjs.org/)
+[![LangChain.js](https://img.shields.io/badge/LangChain.js-AI_Orchestration-blue?logo=langchain)](https://js.langchain.com/)
+[![Groq](https://img.shields.io/badge/Groq-Llama--3-orange)](https://groq.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green?logo=mongodb)](https://www.mongodb.com/)
+[![Socket.io](https://img.shields.io/badge/Socket.io-Realtime-white?logo=socket.io)](https://socket.io/)
+[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-Microland_Dark-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 
-`I know there are already many successful apps in the market, but I just built something what I want an app like this will be.`
+---
 
-**Inspiration** : <a href="https://hack-bud.vercel.app/" target="_blank" > `Hackbud` </a>
+## 💡 What is Huddle?
 
-## Live link : 
-https://find-your-hackathonmates.onrender.com/
+In fast-paced hackathons, forming the right squad with complementary skills is the difference between winning and stalling. 
 
-## Demo Video :
+**Huddle by Microland** is a hybrid platform that pairs a real-time team collaboration hub with an **Agentic AI Concierge**. Instead of browsing through endless student directories, leaders simply enter their project vision, and Huddle's AI deconstructs the architecture, provisions a public mobile QR code, sources top-matching candidates, and drafts personalized invitations for human review.
 
-*Click the image to watch*
+---
 
+## 🏗️ Dual-Server Architecture
 
-<a href="https://youtu.be/y1rbUe-5gpk" target="_blank" title="Click the image to watch" >
-<img width="1918" height="847" alt="image" src="https://github.com/user-attachments/assets/a6c36f1a-e297-4eff-9fa0-5eb28fcf4251" />
- </a>
+Huddle runs on a decoupled dual-server microservices pattern for maximum speed and independent scaling:
 
+```
+                    ┌────────────────────────────────────────────────────────┐
+                    │               Client (Mobile & Web UI)                │
+                    │   • Hybrid Native Shell & Web Views                   │
+                    │   • Live Feeds, Teammate Cards & QR Scanner            │
+                    └──────────────┬─────────────────────────┬───────────────┘
+                                   │                         │
+                                   ▼                         ▼
+         ┌───────────────────────────────────┐    ┌──────────────────────────────────┐
+         │     Server 1: Huddle Core         │    │    Server 2: Huddle AI Concierge │
+         │          (Port :3000)             │    │           (Port :5000)           │
+         ├───────────────────────────────────┤    ├──────────────────────────────────┤
+         │ • Next.js & Express Gateway       │    │ • Express.js Microservice        │
+         │ • MongoDB Atlas (Users & Teams)   │    │ • LangChain.js + ChatGroq (Llama)│
+         │ • Socket.io Real-Time Messaging   │    │ • Public QR Generator (qrcode)   │
+         │ • Nodemailer System Mailer        │    │ • Skill Ranking & Scoring Engine │
+         │ • Convex Cloud File Attachments   │    │ • Human-in-the-Loop Drafter      │
+         └─────────────────┬─────────────────┘    └────────────────┬─────────────────┘
+                           │                                       │
+                           └─────────────── Bridge ────────────────┘
+                              POST /api/teamMates (Candidate Pool)
+```
 
+---
 
-## Features :
+## ✨ Core Features & Workflow
 
-- `Search teams & team mates by a specific skill to fulfill your team's requirements`
-- `Send applications to join to teams for your hackathons`
-- `Invite team mates to join your team (if not already created, create one first) & won't send invitation if already a member of that team`
-- `Send invitation & application to email`
-- `Chat real time with team mates on "TeamChats" page,Send attachments , save links to your design etc in the team itself`
-- `Interactive **chatbot** to help users know more about the app`
-- `Login with Google & Github [Oauth2.0]`
-- `User friendly interface to navigate between pages`
+### 1. 🤖 Agentic Architecture Decomposition
+- The team leader inputs four basic parameters:
+  - **Project Description**: Vision and problem statement.
+  - **Preferred Tech Stack**: e.g., `React Native, Node.js, Express, MongoDB, Groq`.
+  - **Members Needed**: e.g., `3 to 4 members`.
+  - **Timeline**: e.g., `24 Hours Hackathon`.
+- Powered by **LangChain.js** and **ChatGroq (Llama-3)**, Huddle decomposes the project into distinct technical tracks (`{ tracks: [{ name, skills[], description }] }`) using structured Zod outputs with built-in retry fallback.
 
-## Challenges I faced :
+### 2. 📱 Public QR Code & Mobile Join Link
+- Instantly creates a unique team token, shareable join link (`/join/:teamId`), and high-resolution base64 PNG QR code.
+- **Fail-safe Discovery**: If email invites are missed or delayed, any participant can scan the public QR code directly with their mobile camera to submit a join request to the team leader.
 
-1. I myself found it a bit difficult to understand the `"Next.js"` folder structure, how server-side rendering occurs here cause, this is my first time creating a full stack "Next.js" application (I made `"MERN"` Apps before but not the `"Next.js"` ones),
-2. Since, it's my first full stack "Next.js" app so, It was pretty hard for me to understand how to configure server apis or setup socket servers in a "Next.js" app,
-3. I'm using `"Nodemailer"` for the first time, so it took a bit longer time for me to understand how "Nodemailer" work and how to handle "Nodemailer" requests.
-4. Deployment of this app was pretty challenging cause I was trying to deploy it in "vercel" at first but it doesn't support "socket.io" so, I finally was able to deploy it in "Render".
+### 3. 🎯 Skill-Based Candidate Matching & Ranking
+- Communicates with Server 1 (`POST /api/teamMates`) to analyze candidate skill sets against each architectural track.
+- Calculates an exact match percentage (45%–98%) and generates a **"Why Matched"** badge for transparency.
 
-## Tech Stack :
+### 4. 🛡️ Trust & Control Email Outreach (Human-in-the-Loop)
+- Clicking **"Send Mail"** next to any candidate triggers an AI-generated personalized outreach draft.
+- The email pitches the project vision, specifies the exact role and tech stack assigned to them, and embeds the public join link & QR code.
+- **Review Modal**: The leader reviews and edits the draft before dispatching.
+- **Anti-Duplicate Lock**: Once sent via Nodemailer, the card updates to a green checkmark (**`Sent ✓`**) and is disabled to prevent duplicate emails.
 
-1. `Next.js`;
-2. Design : `CSS3`, `Tailwind CSS`, `FontAwesome Icons`, `React-Toastify`;
-3. `MongoDb` (DataBase);
-4. `Socket.io` (WebSocket integration);
-5. `Nodemailer` (To send emails);
-6. `Convex Cloud` (To send attachments [files] via chat) `Instead of Cloudinary (for longer timeout)`
-7. `Gemini API` (Chatbot integration)
+### 5. 💬 Real-Time Team Collaboration & Feed
+- Real-time team chat room powered by **Socket.io**.
+- Attachments, documents, and design links stored securely via **Convex Cloud**.
+- Responsive, dark-themed UI built with **Tailwind CSS** and **NextUI**.
 
+---
 
-## Future Feature Plans :
-1. I plan to add video calling feature here so that team mates can discuss their project better
-2. Users will be able to add their profile picture (instead of showing avatars)
+## 📡 Huddle AI Concierge API (Port 5000)
 
+| Endpoint | Method | Payload / Params | Description |
+| :--- | :--- | :--- | :--- |
+| `/api/plan-team` | `POST` | `{ description, techStack, membersNeeded, timeline }` | Decomposes architecture via LangChain, generates QR code, and retrieves ranked candidates. |
+| `/api/generate-draft` | `POST` | `{ teamId, candidate, role, projectInfo }` | Generates a personalized outreach email draft via ChatGroq. |
+| `/api/send-invite` | `POST` | `{ teamId, candidateId, candidateEmail, subject, body }` | Dispatches invite via Nodemailer and activates the duplicate lock. |
+| `/api/team-status/:teamId` | `GET` | `/:teamId` | Returns current invite counts and invited candidate records. |
+| `/api/health` | `GET` | — | Microservice health and status check. |
 
-## Screens :
-1. Home Page:
-<img width="1918" height="787" alt="image" src="https://github.com/user-attachments/assets/b27fe1fe-abc0-46fa-bb44-ba465a1dc112" />
-<img width="1918" height="847" alt="image" src="https://github.com/user-attachments/assets/f87cc9b2-80cb-4819-b78f-dde8b77462ca" />
+---
 
-2. Login Page :
-<img width="1918" height="772" alt="image" src="https://github.com/user-attachments/assets/4a01e257-041e-4db3-87d9-cc8c04b18b06" />
+## 🚀 Quick Start Guide
 
-3. Signup Page :
-<img width="1918" height="826" alt="image" src="https://github.com/user-attachments/assets/da7eeb58-31d7-439e-b67c-a460984696d6" />
+### Prerequisites
+- Node.js (v18+ or v22+)
+- MongoDB Atlas Connection URI
+- Groq API Key ([Get a free key at Groq Console](https://console.groq.com))
 
+---
 
+### Step 1: Start Huddle Core (Server 1)
 
-4. Teams Page :
-<img width="1917" height="855" alt="image" src="https://github.com/user-attachments/assets/be92173b-946d-4e2e-bce5-655f4cc82439" />
+```bash
+cd find-your-hackathonmates
+npm install
+npm run dev
+```
+*Core platform runs on **http://localhost:3000***
 
+**Configuration (`find-your-hackathonmates/.env`):**
+```env
+PORT=3000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+GOOGLE_ACCOUNT_USER=your_gmail@gmail.com
+GOOGLE_ACCOUNT_PASS=your_gmail_app_password
+```
 
+---
 
-5. Teammates Page :
-<img width="1918" height="872" alt="image" src="https://github.com/user-attachments/assets/8ec195c1-5769-4523-bc83-3494a4563113" />
+### Step 2: Start Huddle AI Concierge (Server 2)
 
+Open a new terminal window:
+```bash
+cd ai-teammates-service
+npm install
+npm run dev
+```
+*AI Concierge runs on **http://localhost:5000***
 
-6. Profile Page :
-<img width="1918" height="830" alt="image" src="https://github.com/user-attachments/assets/6c6eb595-ba11-4956-82d0-bab942e01d41" />
+**Configuration (`ai-teammates-service/.env`):**
+```env
+PORT=5000
+MAIN_SERVER_URL=http://localhost:3000
+PUBLIC_APP_URL=http://localhost:3000
 
+# LangChain.js & Groq
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=llama-3.3-70b-versatile
 
-7. My Teams Page :
-<img width="1918" height="867" alt="image" src="https://github.com/user-attachments/assets/5c8d3372-75d7-49fb-bb02-be04df2a4f10" />
-<img width="1918" height="863" alt="image" src="https://github.com/user-attachments/assets/d80bbc2b-fe4d-4e25-969d-9830b1a80043" />
+# Nodemailer / Gmail
+GOOGLE_ACCOUNT_USER=your_gmail@gmail.com
+GOOGLE_ACCOUNT_PASS=your_gmail_app_password
+```
 
+---
 
-8. Join Requests Page:
-<img width="100%" src="https://github.com/Edasgh/find-your-hackathonmates/blob/master/public/join_Requests.png"/>
+### Step 3: Run Automated Pipeline Tests
 
-9. Create Team Page:
-<img width="1918" height="856" alt="image" src="https://github.com/user-attachments/assets/98c01e8b-ca24-4e14-815a-47a118f0df03" />
+Execute the automated test suite verifying QR generation, LangChain decomposition, candidate scoring, and duplicate-locking:
+```bash
+cd ai-teammates-service
+npm test
+```
 
+---
 
+## 🛠️ Technology Stack
 
-10. Devbot : 
-<img width="417" height="852" alt="image" src="https://github.com/user-attachments/assets/b9b418f3-fadb-4dd8-82ae-acdd271d9f9a" />
+- **Client & Hybrid Web**: Next.js 15, React, Tailwind CSS, Lucide Icons, React-Toastify
+- **Backend Services**: Node.js, Express.js
+- **Agentic AI**: LangChain.js, ChatGroq, Llama-3 (`llama-3.3-70b-versatile`), Zod
+- **Database**: MongoDB Atlas with Mongoose
+- **Real-Time Communication**: Socket.io
+- **Utilities**: QRCode, Nodemailer (Gmail / SMTP / Simulation)
+- **Cloud Assets**: Convex Cloud
 
+---
 
-11. Admin Panel :
-<img width="100%" src="https://github.com/Edasgh/find-your-hackathonmates/blob/master/public/admin_dashboard_02.png"/>
-<img width="100%" src="https://github.com/Edasgh/find-your-hackathonmates/blob/master/public/admin_dashboard_03.png"/>
-<img width="988" height="751" alt="image" src="https://github.com/user-attachments/assets/1b88fbe8-9d1e-41d9-9f2d-edf100a89fc7" />
-<img width="950" height="382" alt="image" src="https://github.com/user-attachments/assets/61187add-843d-4467-af1d-6ab2a92640d7" />
+## 👥 Hackathon Team
 
+- **Shaurya Aditya Verma** ([@shauryaadi99](https://github.com/shauryaadi99)) — AI System Architecture, LangChain Orchestration & Microservices
+- **Pratham Agrawal** ([@prthm45-kanha](https://github.com/prthm45-kanha)) — Frontend Architecture, UI/UX & Integration
 
+---
 
-
+*Huddle — by Microland • Developed for the Microland Hackathon 2026.*
+```
